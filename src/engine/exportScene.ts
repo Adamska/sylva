@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, Color, DoubleSide, Group, Mesh, MeshStandardMaterial } from 'three';
+import { BufferAttribute, BufferGeometry, CanvasTexture, Color, DoubleSide, Group, Mesh, MeshStandardMaterial, SRGBColorSpace } from 'three';
 import type { Species } from '@/types/botany';
 
 export interface ExportLevel {
@@ -9,6 +9,7 @@ export interface ExportLevel {
 export interface ExportSource {
   species: Species;
   levels: ExportLevel[];
+  leafStencil?: HTMLCanvasElement | null;
 }
 
 export interface ExportScene {
@@ -36,7 +37,37 @@ function bakeGeometry(name: string, source: BufferGeometry, tint: VertexWriter, 
   return baked;
 }
 
-export function buildExportScene({ species, levels }: ExportSource): ExportScene {
+const LEAF_CUTOFF = 0.5;
+const BAKED_ATTRIBUTES = ['position', 'normal', 'uv', 'color', 'color_1'] as const;
+
+function subset(name: string, source: BufferGeometry, keep: (vertex: number) => boolean): BufferGeometry {
+  const index = source.getIndex();
+  const remap = new Int32Array(source.getAttribute('position').count).fill(-1);
+  const kept: number[] = [];
+  const faces: number[] = [];
+  for (let corner = 0; index && corner < index.count; corner += 3) {
+    if (!keep(index.getX(corner))) continue;
+    for (let offset = 0; offset < 3; offset++) {
+      const vertex = index.getX(corner + offset);
+      if (remap[vertex] < 0) remap[vertex] = kept.push(vertex) - 1;
+      faces.push(remap[vertex]);
+    }
+  }
+  const part = new BufferGeometry();
+  part.name = name;
+  for (const attribute of BAKED_ATTRIBUTES) {
+    const from = source.getAttribute(attribute);
+    const array = new Float32Array(kept.length * from.itemSize);
+    kept.forEach((vertex, slot) => {
+      for (let item = 0; item < from.itemSize; item++) array[slot * from.itemSize + item] = from.getComponent(vertex, item);
+    });
+    part.setAttribute(attribute, new BufferAttribute(array, from.itemSize));
+  }
+  part.setIndex(new BufferAttribute(new Uint32Array(faces), 1));
+  return part;
+}
+
+export function buildExportScene({ species, levels, leafStencil }: ExportSource): ExportScene {
   const { palette } = species;
   const barkDark = new Color(palette.barkDark);
   const barkLight = new Color(palette.barkLight);
@@ -56,6 +87,11 @@ export function buildExportScene({ species, levels }: ExportSource): ExportScene
     side: DoubleSide,
     emissive: leafBright.clone().multiplyScalar(palette.glow),
   });
+
+  const stencil = leafStencil ? new CanvasTexture(leafStencil) : null;
+  if (stencil) stencil.colorSpace = SRGBColorSpace;
+  const leafMaterial = stencil ? foliageMaterial.clone() : foliageMaterial;
+  if (stencil) Object.assign(leafMaterial, { name: 'Leaves', map: stencil, alphaTest: LEAF_CUTOFF });
 
   const root = new Group();
   root.name = species.name;
@@ -96,10 +132,18 @@ export function buildExportScene({ species, levels }: ExportSource): ExportScene
     const barkMesh = new Mesh(bark, barkMaterial);
     barkMesh.name = bark.name;
     root.add(barkMesh);
-    if (level.foliage.getAttribute('position').count > 0) {
-      const foliageMesh = new Mesh(foliage, foliageMaterial);
-      foliageMesh.name = foliage.name;
-      root.add(foliageMesh);
+    const parts: [BufferGeometry, MeshStandardMaterial][] = stencil
+      ? [
+          [subset(`Leaves${suffix}`, foliage, (vertex) => isOrgan.getX(vertex) < 0.5), leafMaterial],
+          [subset(`Flowers${suffix}`, foliage, (vertex) => isOrgan.getX(vertex) >= 0.5), foliageMaterial],
+        ]
+      : [[foliage, foliageMaterial]];
+    for (const [geometry, material] of parts) {
+      if (geometry !== foliage) geometries.push(geometry);
+      if (geometry.getAttribute('position').count === 0) continue;
+      const mesh = new Mesh(geometry, material);
+      mesh.name = geometry.name;
+      root.add(mesh);
     }
   });
 
@@ -109,6 +153,8 @@ export function buildExportScene({ species, levels }: ExportSource): ExportScene
       geometries.forEach((geometry) => geometry.dispose());
       barkMaterial.dispose();
       foliageMaterial.dispose();
+      leafMaterial.dispose();
+      stencil?.dispose();
     },
   };
 }

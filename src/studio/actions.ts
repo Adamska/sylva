@@ -1,3 +1,4 @@
+import { renderLeafStencil } from '@/capture/leafStencil';
 import { composePlate, PLATE_PORTRAIT } from '@/capture/plateComposer';
 import { renderPortrait } from '@/capture/portraitStudio';
 import { canvasToBlob } from '@/capture/snapshot';
@@ -47,7 +48,7 @@ export function requireSpecimen() {
 export function exportGlb(): Promise<void> {
   return runActivity('Exporting glTF', 'Binary glTF exported', async () => {
     const { species } = useBotanyStore.getState();
-    const buffer = await exportSpecimenGlb({ species, levels: [requireSpecimen()] });
+    const buffer = await exportSpecimenGlb({ species, levels: [requireSpecimen()], leafStencil: renderLeafStencil(species, false) });
     downloadBlob(new Blob([buffer], { type: 'model/gltf-binary' }), specimenFileName(species, 'glb'));
   });
 }
@@ -58,7 +59,7 @@ export function exportGlbWithLods(): Promise<void> {
     const reduced = await Promise.all(LOD_DETAILS.map((detail) => requestBuild({ grammar: species.grammar, form: species.form, seed: species.seed, detail })));
     const levels = reduced.map((data) => ({ bark: toGeometry(data.bark), foliage: toGeometry(data.foliage) }));
     try {
-      const buffer = await exportSpecimenGlb({ species, levels: [requireSpecimen(), ...levels] });
+      const buffer = await exportSpecimenGlb({ species, levels: [requireSpecimen(), ...levels], leafStencil: renderLeafStencil(species, false) });
       downloadBlob(new Blob([buffer], { type: 'model/gltf-binary' }), specimenFileName(species, 'lods.glb'));
     } finally {
       levels.forEach((level) => {
@@ -78,7 +79,7 @@ export function exportUsdz(): Promise<void> {
     ]);
     const level = { bark: toGeometry(data.bark), foliage: toGeometry(data.foliage) };
     try {
-      const buffer = await exportSpecimenUsdz({ species, levels: [level] });
+      const buffer = await exportSpecimenUsdz({ species, levels: [level], leafStencil: renderLeafStencil(species, true) });
       downloadBlob(new Blob([buffer], { type: 'model/vnd.usdz+zip' }), specimenFileName(species, 'usdz'));
     } finally {
       level.bark.dispose();

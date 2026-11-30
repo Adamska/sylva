@@ -28,7 +28,7 @@ function withBackFaces(source: BufferGeometry): BufferGeometry {
 }
 
 export async function exportSpecimenUsdz(source: ExportSource): Promise<ArrayBuffer> {
-  const { root, dispose } = buildExportScene({ species: source.species, levels: source.levels.slice(0, 1) });
+  const { root, dispose } = buildExportScene({ ...source, levels: source.levels.slice(0, 1) });
   const doubled: BufferGeometry[] = [];
   root.traverse((object) => {
     if (!(object instanceof Mesh) || !(object.material instanceof MeshStandardMaterial) || object.material.side === FrontSide) return;
