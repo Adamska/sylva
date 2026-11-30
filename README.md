@@ -48,16 +48,16 @@ One key is enough and the model names are optional. Gemini is used when its key 
 
 ### Finding a plant
 
-- **Catalogue.** The first tile of the shelf, or `C`, opens 150 ready-made species: 51 trees, 6 shrubs, 79 flowers, 9 exotics and the five featured specimens. Each one is drawn as a thumbnail the first time it scrolls into view. Search by name in English or French, filter by group, and click a card to grow it at once.
+- **Catalogue.** The first tile of the shelf, or `C`, opens 471 ready-made species under their botanical names, in nine groups: trees, conifers, orchard, tropical, shrubs, flowers, wild, kitchen and arid, plus the five featured specimens. Each one is drawn as a thumbnail the first time it scrolls into view. Search by name in English or French, filter by group, and click a card to grow it at once.
 - **Herbarium.** The shelf at the top of the inspector shows the five featured species as rendered thumbnails. **Save** adds the current specimen to your own collection, which is kept in the browser.
-- **Species bar.** Describe a plant such as `crimson weeping cherry at midnight`, or name a flower: `pink tulips at dawn`, `giant sunflower at sunset`, `wild red poppies`. Descriptions can be written in English or French (`tulipe noire`, `vieux chêne tordu`), and near misses such as `crysanthemes` are still recognised. Focusing the empty field offers suggestions and your recent descriptions; the arrow keys step through history. While you type, matching catalogue species appear as chips. A description made only of words the catalogue understands (a name plus colour, size, mood and similar words) grows immediately and never reaches the language model; anything richer is sent to it with the matched species as a reference.
+- **Species bar.** Describe a plant such as `crimson weeping cherry at midnight`, or name a flower: `pink tulips at dawn`, `giant sunflower at sunset`, `wild red poppies`. Descriptions can be written in English or French (`tulipe noire`, `vieux chêne tordu`), and near misses such as `crysanthemes` are still recognised. Focusing the empty field offers suggestions and your recent descriptions; the arrow keys step through history. While you type, matching catalogue species appear as chips. A description made only of words the catalogue understands (a name plus colour, size, mood and similar words) grows immediately and never reaches the language model; anything richer is sent to it with the matched species as a reference. While the language model composes a grammar, a staged indicator names what it is working on.
 - **Evolve.** Six rendered variants of the current specimen appear with a short description of how each differs. Pick one and it becomes the parent of the next six. This explores a species without reading a single rule.
 - **Refine.** The chips above the species bar nudge the current plant: more weeping, denser, taller, wilder and so on.
 
 ### Shaping it
 
 - **Grammar.** The axiom and rules are multi-line, colour-coded fields. Unbalanced brackets are flagged as you type, and **Alphabet** opens a legend. Hover or focus a rule and the growth it produced lights up in the scene while the rest dims.
-- **Form.** Trunk radius, length decay, angular jitter, leaf shape and size (lance, needle, sword, ovate, polyp, lobed, round or palmate), and the flower or fruit drawn by `K`: blossom, daisy, sunflower, tulip, rose, lily, bell, poppy, pompom, mum, trumpet, star, orchid, calla or berry. Stems thinner than a trunk stay smooth and green, and leaves that would poke into a flower head are shortened.
+- **Form.** Trunk radius, length decay, angular jitter, a bark style (furrowed, plated, smooth, papery, banded, ringed, flaky, fibrous, ribbed or jointed), one of 21 leaf shapes from needles to oak, maple, ginkgo, compound, frond and monstera leaves, and the flower or fruit drawn by `K`: 22 flowers from blossom to iris, lotus, protea and passionflower, and six fruits (berry, egg, pod, cone, spike and cluster). Leaf outlines are cut in the shader; glTF and USDZ exports carry the same outline as an alpha-masked texture on a separate `Leaves` mesh. Stems thinner than a trunk stay smooth and green, and leaves that would poke into a flower head are shortened.
 - **Life.** **Age** scrubs the plant from seed to maturity. **Season** runs from spring buds through summer to autumn colour, falling leaves and bare winter wood. Blossoms appear in spring, flowers last into late summer and fruit follows.
 - **Palette.** Seven colour swatches, including the petals and the heart of the flower, plus bioluminescence.
 - **Wind** and **Stage.** Strength, tempo, turbulence and heading; lighting mood, leaf translucency, bark relief, bloom, haze and depth of field. **Grove** grows four siblings from other seeds to show natural variation.
@@ -215,7 +215,9 @@ src/
     limbMetrics.ts     Pipe-model radii, flexibility and path lengths
     barkBuilder.ts     Batched bark mesh
     leafBuilder.ts     Leaf placement and foliage budgets
-    organBuilder.ts    Flower and berry construction from flowerProfiles.ts
+    organBuilder.ts    Flower construction from flowerProfiles.ts and exoticFlowers.ts
+    fruitBuilder.ts    Berries, cones, pods, spikes and clusters
+    leafShapes.ts      Blade profiles of the leaves whose outline is cut in the shader
     leafRoom.ts        Clearance that keeps leaves out of flower heads
     foliageWriter.ts   Blade vertex writer, with orbWriter.ts for discs and berries
     meshBuilder.ts     Build orchestration and statistics
@@ -223,8 +225,8 @@ src/
     mutation.ts        Variant breeding for Evolve
     grammarSynth.ts    Deterministic description-to-species generator
     catalog.ts         Browsable index of every species, with search and suggestions
-    flowerCatalog.ts   Flower names with their habit, shape and colours (herbHabits.ts)
-    treeCatalog.ts     Tree and shrub names with their habit and overrides (treeHabits.ts)
+    plants/            The species tables, one file per group, assembled by index.ts
+    habits/            Growth architectures shared by the species (crowns, conifers, palms, succulents, herbs)
     wordMatch.ts       Accent folding, plurals and typo-tolerant keyword matching
     descriptors.ts     Colour, mood, stature and density words in English and French
     speciesNormalizer.ts  Repair and clamping of untrusted grammars
