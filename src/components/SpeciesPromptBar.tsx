@@ -7,6 +7,7 @@ import { useBotanyStore } from '@/store/useBotanyStore';
 import { useHerbariumStore } from '@/store/useHerbariumStore';
 import { REFINEMENTS } from '@/studio/refinements';
 import { PROMPT_MAX_LENGTH } from '@/types/grammarApi';
+import { GenerationLoader } from './GenerationLoader';
 
 const SOURCE_LABELS = {
   catalog: 'Grown from the catalogue',
@@ -65,9 +66,13 @@ export function SpeciesPromptBar() {
 
   return (
     <div className="pointer-events-auto flex w-full max-w-[38rem] flex-col items-center gap-2">
-      <p aria-live="polite" className={`h-4 font-mono text-[10px] tracking-wide ${generation.status === 'error' ? 'text-[#e8a08a]' : 'text-lichen'}`}>
-        {working ? 'Translating description into a grammar' : status}
-      </p>
+      {working ? (
+        <GenerationLoader />
+      ) : (
+        <p aria-live="polite" className={`h-4 font-mono text-[10px] tracking-wide ${generation.status === 'error' ? 'text-[#e8a08a]' : 'text-lichen'}`}>
+          {status}
+        </p>
+      )}
 
       <div className="sylva-scroll flex w-full items-center gap-1.5 overflow-x-auto pb-0.5">
         <span className="shrink-0 pr-1 font-mono text-[9px] uppercase tracking-[0.16em] text-lichen">{hits.length > 0 ? 'Catalogue' : suggesting ? 'Try' : 'Refine'}</span>
