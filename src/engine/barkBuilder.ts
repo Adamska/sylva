@@ -1,9 +1,14 @@
+import type { BarkStyle, PlantForm } from '@/types/botany';
 import type { LimbMetrics } from './limbMetrics';
 import type { MeshData } from './meshData';
 import type { Skeleton } from './turtle';
 
 const MIN_SIDES = 3;
-const MAX_SIDES = 12;
+const MAX_SIDES = 16;
+const FOOT_FLARE = 0.34;
+const FOOT_REACH = 1.5;
+const BUTTRESSES = 5;
+const FLARED_BARK: ReadonlySet<BarkStyle> = new Set(['furrowed', 'plated', 'smooth', 'papery', 'banded', 'flaky', 'fibrous']);
 const TAU = Math.PI * 2;
 const GREEN_STEM_RADIUS = 0.05;
 const WOODY_TRUNK_RADIUS = 0.12;
@@ -28,17 +33,20 @@ function resolveBasis(dx: number, dy: number, dz: number, rx: number, ry: number
   basis.set([bx, by, bz, dy * bz - dz * by, dz * bx - dx * bz, dx * by - dy * bx]);
 }
 
-export function buildBarkMesh(skeleton: Skeleton, limbs: LimbMetrics, trunkRadius: number, detail: number): MeshData {
+export function buildBarkMesh(skeleton: Skeleton, limbs: LimbMetrics, form: Pick<PlantForm, 'trunkRadius' | 'barkStyle'>, detail: number): MeshData {
+  const { trunkRadius } = form;
   const { segmentCount: count, starts, ends, frames, parents, segmentRules } = skeleton;
   const { startRadius, endRadius, startFlex, endFlex, startPath, endPath, continuation, continues } = limbs;
   const woodiness = Math.min(1, Math.max(0, (trunkRadius - GREEN_STEM_RADIUS) / (WOODY_TRUNK_RADIUS - GREEN_STEM_RADIUS)));
+  const slender = Math.min(1, Math.max(0, (0.44 - trunkRadius) / 0.2));
+  const flare = FLARED_BARK.has(form.barkStyle) ? FOOT_FLARE * woodiness * slender : 0;
 
   const sides = new Uint8Array(count);
   let vertexTotal = 0;
   let indexTotal = 0;
   for (let i = 0; i < count; i++) {
     const girth = Math.sqrt(Math.min(1, startRadius[i] / trunkRadius));
-    const wanted = Math.round((3.4 + 9 * girth) * detail);
+    const wanted = Math.round((3.4 + 12.6 * girth) * detail);
     sides[i] = continues[i] ? sides[parents[i]] : Math.min(MAX_SIDES, Math.max(MIN_SIDES, wanted));
     const ring = sides[i] + 1;
     const terminal = continuation[i] < 0;
@@ -72,6 +80,7 @@ export function buildBarkMesh(skeleton: Skeleton, limbs: LimbMetrics, trunkRadiu
     const flex = atEnd ? endFlex[segment] : startFlex[segment];
     const path = atEnd ? endPath[segment] : startPath[segment];
     const grain = Math.sqrt(Math.min(1, radius / trunkRadius)) * woodiness;
+    const foot = flare * Math.exp(-path / (trunkRadius * FOOT_REACH));
     const first = vertex;
     resolveBasis(dx, dy, dz, references[o], references[o + 1], references[o + 2]);
     references.set([basis[0], basis[1], basis[2]], o);
@@ -83,9 +92,10 @@ export function buildBarkMesh(skeleton: Skeleton, limbs: LimbMetrics, trunkRadiu
       const ny = basis[1] * cos + basis[4] * sin;
       const nz = basis[2] * cos + basis[5] * sin;
       const v = vertex * 3;
-      positions[v] = center[o] + nx * radius;
-      positions[v + 1] = center[o + 1] + ny * radius;
-      positions[v + 2] = center[o + 2] + nz * radius;
+      const reach = radius * (1 + foot * (1 + 0.4 * Math.cos(angle * BUTTRESSES + 1.3)));
+      positions[v] = center[o] + nx * reach;
+      positions[v + 1] = center[o + 1] + ny * reach;
+      positions[v + 2] = center[o + 2] + nz * reach;
       normals[v] = nx;
       normals[v + 1] = ny;
       normals[v + 2] = nz;

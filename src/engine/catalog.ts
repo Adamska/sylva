@@ -1,13 +1,12 @@
 import type { Species } from '@/types/botany';
 import { SPECIES_PRESETS } from '@/types/presets';
-import { FLOWERS } from './flowerCatalog';
 import { synthesizeSpecies, titleCase } from './grammarSynth';
-import { EXOTIC_BASES, SHRUB_BASES, TREES } from './treeCatalog';
+import { PLANT_GROUPS, PLANT_SETS } from './plants';
 import type { Variety } from './varieties';
 import { DESCRIPTOR_WORDS } from './descriptors';
 import { readText } from './wordMatch';
 
-export const CATALOG_GROUPS = ['Featured', 'Trees', 'Shrubs', 'Flowers', 'Exotics'] as const;
+export const CATALOG_GROUPS = ['Featured', ...PLANT_GROUPS] as const;
 export type CatalogGroup = (typeof CATALOG_GROUPS)[number];
 
 export interface CatalogEntry {
@@ -25,8 +24,6 @@ export interface CatalogHit {
   entry: CatalogEntry;
   token: string;
 }
-
-const groupOf = (variety: Variety): CatalogGroup => (SHRUB_BASES.has(variety.base) ? 'Shrubs' : EXOTIC_BASES.has(variety.base) ? 'Exotics' : 'Trees');
 
 function fromVariety(variety: Variety, group: CatalogGroup): CatalogEntry {
   const label = variety.words[0];
@@ -58,8 +55,11 @@ const byName = (a: CatalogEntry, b: CatalogEntry) => a.name.localeCompare(b.name
 
 export const CATALOG: readonly CatalogEntry[] = [
   ...featured,
-  ...TREES.map((tree) => fromVariety(tree, groupOf(tree))).sort(byName),
-  ...FLOWERS.map((flower) => fromVariety(flower, 'Flowers')).sort(byName),
+  ...PLANT_GROUPS.flatMap((group) =>
+    PLANT_SETS.filter((set) => set.group === group)
+      .flatMap((set) => set.rows.map((row) => fromVariety(row, group)))
+      .sort(byName),
+  ),
 ];
 
 export function filterCatalog(query: string, group: CatalogGroup | null): CatalogEntry[] {

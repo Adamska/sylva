@@ -2,7 +2,7 @@
 
 import { useBotanyStore } from '@/store/useBotanyStore';
 import { copyShareLink } from '@/studio/actions';
-import { LEAF_SHAPES, ORGAN_SHAPES, PARAMETER_RANGES, type LeafShape, type OrganShape } from '@/types/botany';
+import { BARK_STYLES, LEAF_SHAPES, ORGAN_SHAPES, PARAMETER_RANGES } from '@/types/botany';
 import { AtmosphereControls } from './AtmosphereControls';
 import { ExportMenu } from './ExportMenu';
 import { HerbariumShelf } from './HerbariumShelf';
@@ -11,35 +11,11 @@ import { RangeField } from './ui/RangeField';
 import { Section } from './ui/Section';
 import { Segmented } from './ui/Segmented';
 
-const LEAF_LABELS: Record<LeafShape, string> = {
-  lanceolate: 'Lance',
-  needle: 'Needle',
-  sword: 'Sword',
-  ovate: 'Ovate',
-  polyp: 'Polyp',
-  lobed: 'Lobed',
-  round: 'Round',
-  palmate: 'Palmate',
-};
-const ORGAN_LABELS: Record<OrganShape, string> = {
-  blossom: 'Blossom',
-  daisy: 'Daisy',
-  sunflower: 'Sunflower',
-  tulip: 'Tulip',
-  rose: 'Rose',
-  lily: 'Lily',
-  bell: 'Bell',
-  poppy: 'Poppy',
-  pompom: 'Pompom',
-  mum: 'Mum',
-  trumpet: 'Trumpet',
-  star: 'Star',
-  orchid: 'Orchid',
-  calla: 'Calla',
-  berry: 'Berry',
-};
-const leafOptions = LEAF_SHAPES.map((shape) => ({ value: shape, label: LEAF_LABELS[shape] }));
-const organOptions = ORGAN_SHAPES.map((shape) => ({ value: shape, label: ORGAN_LABELS[shape] }));
+const titled = <T extends string>(shapes: readonly T[]) => shapes.map((shape) => ({ value: shape, label: SHAPE_LABELS[shape] ?? shape[0].toUpperCase() + shape.slice(1) }));
+const SHAPE_LABELS: Partial<Record<string, string>> = { lanceolate: 'Lance', trifoliate: 'Clover', hibiscus: 'Hibisc.', sunflower: 'Sunfl.', passion: 'Passion', furrowed: 'Furrow' };
+const leafOptions = titled(LEAF_SHAPES);
+const organOptions = titled(ORGAN_SHAPES);
+const barkOptions = titled(BARK_STYLES);
 
 const quietAction = 'text-[10px] uppercase tracking-[0.14em] text-bone/75 transition-colors hover:text-brass disabled:text-bone/25';
 const footerAction =
@@ -93,6 +69,7 @@ export function GrammarControls({ onEvolve }: { onEvolve: () => void }) {
           <RangeField label="Trunk radius" value={form.trunkRadius} range={PARAMETER_RANGES.trunkRadius} onChange={(trunkRadius) => setForm({ trunkRadius })} />
           <RangeField label="Length decay" value={form.lengthDecay} range={PARAMETER_RANGES.lengthDecay} onChange={(lengthDecay) => setForm({ lengthDecay })} />
           <RangeField label="Angular jitter" value={form.angleJitter} range={PARAMETER_RANGES.angleJitter} onChange={(angleJitter) => setForm({ angleJitter })} />
+          <Segmented label="Bark" value={form.barkStyle} options={barkOptions} columns={5} onChange={(barkStyle) => setForm({ barkStyle })} />
           <Segmented label="Leaf shape" value={form.leafShape} options={leafOptions} columns={4} onChange={(leafShape) => setForm({ leafShape })} />
           <RangeField label="Leaf size" value={form.leafSize} range={PARAMETER_RANGES.leafSize} onChange={(leafSize) => setForm({ leafSize })} />
           <Segmented label="Flower or fruit (K)" value={form.organShape} options={organOptions} columns={5} onChange={(organShape) => setForm({ organShape })} />

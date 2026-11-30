@@ -1,0 +1,61 @@
+import { BARKS, cane, HABITS, LEAVES } from '../habits';
+import { plant, type Variety } from '../varieties';
+
+const { tuft, basal, umbel, grass, reed, vine, creeper, aquatic, marsh, fern, spire, mound, fountain, stalk, clump, bamboo } = HABITS;
+const whorl = (pitches: readonly number[], leaf: string) => pitches.map((pitch) => `[&(${pitch})${leaf}]`).join('/(137.5)');
+
+export const WILDFLOWERS: readonly Variety[] = [
+  plant('Taraxacum officinale', 'dandelion, pissenlit', basal, { leaf: ['lobed', 0.4], organ: ['pompom', 0.16, '#f7d21e', '#e0a81a'] }),
+  plant('Taraxacum erythrospermum', 'dandelion clock, blowball, aigrette', basal, { leaf: ['lobed', 0.4], organ: ['puff', 0.2, '#f4f4ee', '#c8c0a8'] }),
+  plant('Trifolium pratense', 'clover, trefle', tuft, { leaf: ['trifoliate', 0.12], organ: ['pompom', 0.12, '#e08ab8', '#c05f90'] }),
+  plant('Cirsium vulgare', 'thistle, chardon', stalk, { leaf: ['holly', 0.4], organ: ['thistle', 0.24, '#b05fd0', '#5a7a3a'], foliage: LEAVES.grey, grammar: { iterations: 5 } }),
+  plant('Ranunculus acris', 'buttercup, bouton d or', tuft, { leaf: ['lobed', 0.14], organ: ['poppy', 0.12, '#f5d223', '#d99a1a'] }),
+  plant('Daucus carota carota', 'queen annes lace, wild carrot, carotte sauvage', umbel, { leaf: ['frond', 0.3], organ: ['blossom', 0.05, '#f8f6f0', '#e8e0d0'] }),
+  plant('Achillea millefolium', 'yarrow, achillee', umbel, { leaf: ['frond', 0.3], organ: ['pompom', 0.06, '#f6f3ea', '#f0e0a0'], grammar: { stepLength: 0.26 } }),
+  plant('Heracleum mantegazzianum', 'giant hogweed, hogweed, berce', umbel, { leaf: ['lobed', 0.8], organ: ['blossom', 0.07, '#f8f6f0', '#e0e8c0'], grammar: { stepLength: 0.6 }, form: { trunkRadius: 0.07 } }),
+  plant('Solidago canadensis', 'goldenrod, verge d or', fountain, { leaf: ['lanceolate', 0.16], organ: ['spike', 0.24, '#f0c81e', '#d8a01a'], bark: BARKS.stem, grammar: { rules: [{ symbol: 'A', successor: `${cane('', 4)}K` }, { symbol: 'K', successor: '' }] } }),
+  plant('Chamaenerion angustifolium', 'fireweed, willowherb, epilobe', spire, { leaf: ['lanceolate', 0.24], organ: ['blossom', 0.11, '#d84a9a', '#f0c0e0'] }),
+  plant('Urtica dioica', 'nettle, ortie', spire, { leaf: ['serrate', 0.2], organ: ['pod', 0.06, '#a8b86a', '#8a9a4a'], foliage: LEAVES.deep }),
+  plant('Leontopodium nivale', 'edelweiss', tuft, { leaf: ['lanceolate', 0.12], organ: ['star', 0.2, '#f4f2e6', '#e8c84a'], foliage: LEAVES.grey }),
+  plant('Gentiana acaulis', 'gentian, gentiane', basal, { leaf: ['ovate', 0.14], organ: ['trumpet', 0.2, '#2f4fd0', '#1f2f8a'], grammar: { stepLength: 0.12 } }),
+  plant('Centaurea cyanus', 'cornflower, bleuet', tuft, { leaf: ['lanceolate', 0.14], organ: ['thistle', 0.16, '#3f6fe0', '#2c2f8a'], foliage: LEAVES.grey }),
+  plant('Cichorium intybus', 'chicory, chicoree', tuft, { organ: ['daisy', 0.18, '#8fa8f0', '#5f7ad0'] }),
+  plant('Myosotis sylvatica', 'forget me not, myosotis', tuft, { leaf: ['ovate', 0.1], organ: ['blossom', 0.08, '#6fa8f0', '#f5d94a'] }),
+  plant('Hyacinthoides non-scripta', 'bluebell, jacinthe des bois, clochette', spire, { leaf: ['linear', 0.5], organ: ['bell', 0.13, '#5f7fe6', '#3f4fb0'], grammar: { tropismGravity: 0.14 } }),
+  plant('Primula vulgaris', 'primrose, primevere', basal, { leaf: ['ovate', 0.26], organ: ['blossom', 0.14, '#f6e68a', '#f0b429'], grammar: { stepLength: 0.14 } }),
+  plant('Viola odorata', 'violet, violette', basal, { leaf: ['heart', 0.16], organ: ['poppy', 0.1, '#6b3fc4', '#f5c531'], grammar: { stepLength: 0.12 } }),
+  plant('Dipsacus fullonum', 'teasel, cardere', stalk, { leaf: ['lanceolate', 0.4], organ: ['spike', 0.2, '#b89ad0', '#8a7a4a'], foliage: LEAVES.grey, grammar: { iterations: 5 } }),
+  plant('Caltha palustris', 'marsh marigold, kingcup, populage', basal, { organ: ['poppy', 0.14, '#f5d223', '#e8a01a'], leaf: ['pad', 0.2], foliage: LEAVES.deep }),
+  plant('Filipendula ulmaria', 'meadowsweet, reine des pres', umbel, { organ: ['pompom', 0.05, '#f6f0d8', '#e8dca8'], leaf: ['pinnate', 0.3], grammar: { stepLength: 0.4 } }),
+];
+
+export const WILD: readonly Variety[] = [
+  plant('Cortaderia selloana', 'pampas grass, herbe de la pampa', grass, { hints: ['grass', 'herbe', 'prairie', 'meadow'], organ: ['spike', 0.5, '#f4eedc', '#d9c8a0'], leaf: ['linear', 1.6], foliage: LEAVES.grey, grammar: { axiom: 'F(0.08)ABC', rules: [{ symbol: 'A', successor: whorl([4, 12, 20, 28, 36, 44, 16, 32, 8, 24, 40], 'L') }, { symbol: 'B', successor: whorl([10, 26, 42, 18, 34, 6, 30, 22, 38], 'L(0.8)') }, { symbol: 'C', successor: '[&(4)F(3.4)F(3.2)K]/(140)[&(10)F(3.2)F(3)K]/(110)[&(7)F(3.4)F(2.9)K]/(90)[&(13)F(3)F(2.6)K]' }] } }),
+  plant('Pennisetum setaceum', 'fountain grass, herbe aux ecouvillons', grass, { organ: ['spike', 0.24, '#c88ab0', '#8a5a7a'], foliage: ['#4a2a3a', '#8a5a6a', '#c88a9a'] }),
+  plant('Festuca glauca', 'blue fescue, fetuque bleue', grass, { leaf: ['linear', 0.6], organ: ['spike', 0.1, '#c8c08a', '#a8a06a'], foliage: ['#3a5a6a', '#8ab4c8', '#c8e0e8'], mood: 'studio' }),
+  plant('Miscanthus sinensis', 'miscanthus, silver grass, eulalie', grass, { leaf: ['linear', 1.8], organ: ['puff', 0.3, '#e8dcd0', '#c8a8a0'], foliage: LEAVES.fresh, grammar: { stepLength: 0.4 } }),
+  plant('Phragmites australis', 'reed, roseau', reed, { organ: ['puff', 0.3, '#a88a7a', '#7a5a4a'], foliage: ['#4a6a2a', '#b0c96a', '#e8e88a'] }),
+  plant('Typha latifolia', 'cattail, bulrush, massette, quenouille', reed),
+  plant('Cyperus papyrus', 'papyrus', reed, { leaf: ['linear', 0.7], foliage: LEAVES.lime, grammar: { rules: [{ symbol: 'S', successor: `F(1.6)F(1.5)F(1.4)${whorl([40, 58, 76, 94, 50, 68, 86, 104, 30], 'L')}` }] } }),
+  plant('Equisetum hyemale', 'horsetail, prele', bamboo, { leaf: ['needle', 0.16], bark: ['#1f4a2a', '#5a9a4a'], skin: 'jointed', foliage: LEAVES.deep, grammar: { rules: [{ symbol: 'S', successor: 'F[&(70)L]/(120)[&(70)L]/(120)[&(70)L]/(60)S' }, { symbol: 'T', successor: '' }], iterations: 8, stepLength: 0.3 }, form: { trunkRadius: 0.03 } }),
+  plant('Nymphaea alba', 'water lily, waterlily, nenuphar', aquatic, { organ: ['lotus', 0.34, '#f6f3ea', '#f1c84a'] }),
+  plant('Nelumbo nucifera', 'lotus', marsh, { organ: ['lotus', 0.4, '#f3a6c4', '#f1c84a'] }),
+  plant('Victoria amazonica', 'giant water lily, victoria, nenuphar geant', aquatic, { leaf: ['pad', 1.3], organ: ['lotus', 0.4, '#f8f0f4', '#e86a9a'], foliage: ['#1f4a2a', '#5a9a4a', '#a8284a'], grammar: { rules: [{ symbol: 'A', successor: '[&(88)f(2.4)L]/(72)[&(89)f(2.6)L]/(72)[&(87)f(2.4)L]/(72)[&(88)f(2.6)L]/(72)[&(89)f(2.4)L]' }, { symbol: 'B', successor: '[&(18)F(0.5)K]' }] } }),
+  plant('Iris pseudacorus', 'yellow flag, flag iris, iris des marais', clump, { organ: ['iris', 0.34, '#f5d223', '#b8782a'] }),
+  plant('Pteridium aquilinum', 'bracken, fougere aigle', fern, { leaf: ['frond', 1.4], foliage: LEAVES.deep, grammar: { axiom: 'F(0.1)A[&(10)F(3)[&(60)L(0.8)]/(120)[&(64)L(0.8)]/(120)[&(56)L(0.8)]]' } }),
+  plant('Matteuccia struthiopteris', 'ostrich fern, lady fern, fougere plume', fern, { leaf: ['frond', 1.5], foliage: LEAVES.lime, grammar: { rules: [{ symbol: 'A', successor: whorl([14, 18, 22, 16, 20, 24, 12, 26, 15], 'L') }, { symbol: 'B', successor: whorl([28, 32, 30, 34, 26, 36, 29], 'L(0.9)') }] } }),
+  plant('Asplenium scolopendrium', 'harts tongue fern, scolopendre', fern, { leaf: ['oblong', 0.6], foliage: LEAVES.fresh }),
+  plant('Hedera helix', 'ivy, lierre', vine, { leaf: ['maple', 0.14], foliage: LEAVES.dark, bark: BARKS.brown, mood: 'studio' }),
+  plant('Parthenocissus quinquefolia', 'virginia creeper, vigne vierge', vine, { leaf: ['maple', 0.2], foliage: ['#7a1420', '#e0302a', '#f0703a'], bark: BARKS.brown }),
+  plant('Lonicera periclymenum', 'honeysuckle, chevrefeuille', vine, { leaf: ['ovate', 0.13], organ: ['trumpet', 0.14, '#f8e8a0', '#f08a8a'] }),
+  plant('Ipomoea purpurea', 'morning glory, ipomee, volubilis', vine, { organ: ['trumpet', 0.2, '#5a4fe0', '#f0d0f0'], foliage: LEAVES.deep }),
+  plant('Campsis radicans', 'trumpet vine, bignone', vine, { leaf: ['pinnate', 0.24], organ: ['trumpet', 0.2, '#f0602a', '#f5c02a'], bark: BARKS.brown }),
+  plant('Clematis jackmanii', 'clematis, clematite', vine, { leaf: ['trifoliate', 0.18], organ: ['star', 0.3, '#7a4fd0', '#f0e08a'] }),
+  plant('Passiflora caerulea', 'passionflower, passion flower, passiflore', vine, { leaf: ['palmate', 0.16], organ: ['passion', 0.26, '#f0eef6', '#6a4fd0'] }),
+  plant('Lathyrus odoratus', 'sweet pea, pois de senteur', vine, { leaf: ['pinnate', 0.16], organ: ['poppy', 0.12, '#e88ac8', '#f8e0f0'], foliage: LEAVES.blue, grammar: { iterations: 6 } }),
+  plant('Tropaeolum majus', 'nasturtium, capucine', creeper, { leaf: ['pad', 0.2], organ: ['trumpet', 0.16, '#f0701c', '#e8281e'], foliage: LEAVES.lime, grammar: { rules: [{ symbol: 'A', successor: 'F[^(64)L]+(22)F[^(58)\\(60)L][^(40)F(0.3)K]-(26)F[^(60)/(60)L]A' }] } }),
+  plant('Dionaea muscipula', 'venus flytrap, dionee, attrape mouche', basal, { leaf: ['holly', 0.26], foliage: ['#2a5a2a', '#8ac84a', '#e84a5a'], organ: ['blossom', 0.07, '#f8f6f0', '#c8e0a0'], grammar: { stepLength: 0.2 } }),
+  plant('Sarracenia flava', 'pitcher plant, trumpet pitcher, sarracenie', basal, { leaf: ['lanceolate', 0.2], organ: ['tulip', 0.5, '#b8d84a', '#a8283a'], grammar: { axiom: 'F(0.4)[&(4)K]/(137.5)[&(12)K(0.8)]/(137.5)[&(8)K(1.1)]/(137.5)[&(16)K(0.7)]/(137.5)[&(6)K(0.9)]/(137.5)[&(14)K]', rules: [] } }),
+  plant('Nepenthes rajah', 'nepenthes, monkey cup', vine, { leaf: ['oblong', 0.36], organ: ['pod', 0.2, '#a8283a', '#b8c84a'], foliage: LEAVES.tropic }),
+  plant('Viscum album', 'mistletoe, gui', mound, { leaf: ['oblong', 0.07], organ: ['berry', 0.04, '#f4f4e8', '#d8d8c0'], bark: BARKS.stem, foliage: ['#4a6a2a', '#a8b85a', '#d8e08a'], grammar: { axiom: 'f(6)[&(20)A]/(72)[&(60)A]/(72)[&(100)A]/(72)[&(140)A]/(72)[&(170)A]/(72)[&(80)A]/(72)[&(120)A]', rules: [{ symbol: 'A', successor: 'F[&(38)A]/(137.5)[&(34)A]LK' }, { symbol: 'L', successor: 'L' }, { symbol: 'K', successor: '' }] } }),
+];

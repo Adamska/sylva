@@ -1,0 +1,52 @@
+import { BARKS, HABITS, LEAVES, potted, TWIGS } from '../habits';
+import { plant, type Variety } from '../varieties';
+
+const { palm, fanpalm, cycad, treefern, traveller, dragon, houseplant, fern, bamboo, oval, multistem, umbrella, gnarled, shrub, bromeliad, vine, cascade, basal, clump, coral } = HABITS;
+const lush = { foliage: LEAVES.tropic, mood: 'studio' } as const;
+const scapes = (first: string, second: string) => `/(137.5)[&(6)${first}]/(140)[&(14)${second}]`;
+
+export const TROPICAL: readonly Variety[] = [
+  plant('Roystonea regia', 'palm, royal palm, palmier', palm, { hints: ['tropical', 'island', 'oasis'], bark: ['#6a6a60', '#c8c4b4'], skin: 'smooth', grammar: { axiom: 'F(1.3)F(1.3)F(1.3)F(1.3)F(1.3)F(0.5)DCE' }, organ: ['cluster', 0.2, '#7a3a5a', '#4a2a3a'] }),
+  plant('Washingtonia robusta', 'fan palm, washingtonia, palmier eventail', fanpalm),
+  plant('Trachycarpus fortunei', 'windmill palm, chusan palm, palmier chanvre', fanpalm, { skin: 'fibrous', bark: ['#3a2a1c', '#8a6a48'], form: { trunkRadius: 0.19, leafSize: 0.8 }, grammar: { axiom: 'F(1)F(1)F(0.9)F(0.4)DC' }, foliage: LEAVES.deep }),
+  plant('Dypsis lutescens', 'areca palm, butterfly palm, areca', HABITS.reed, { leaf: ['frond', 1.3], bark: BARKS.cane, skin: 'jointed', foliage: LEAVES.lime, grammar: { rules: [{ symbol: 'S', successor: 'F(1.2)F(1.1)[&(30)L]/(137.5)[&(48)L]/(137.5)[&(64)L]/(137.5)[&(20)L]/(137.5)[&(56)L(0.8)]' }] }, mood: 'studio' }),
+  plant('Hyophorbe lagenicaulis', 'bottle palm, palmier bouteille', palm, { bark: ['#6a6a5a', '#b8b49c'], form: { trunkRadius: 0.34, leafSize: 1.5 }, grammar: { axiom: 'F(0.9)F(0.8)F(0.6)F(0.4)C', radiusScale: 0.7 } }),
+  plant('Cycas revoluta', 'cycad, sago palm, cycas', cycad),
+  plant('Dicksonia antarctica', 'tree fern, fougere arborescente', treefern),
+  plant('Ravenala madagascariensis', 'traveller palm, travellers palm, arbre du voyageur', traveller),
+  plant('Strelitzia reginae', 'bird of paradise, strelitzia, oiseau de paradis', houseplant, { leaf: ['oblong', 0.8], organ: ['bird', 0.34, '#f08a1c', '#3a4fc8'], foliage: LEAVES.blue, grammar: { rules: potted(scapes('F(1.4)F(1.2)F(1)K', 'F(1.3)F(1.1)K')) } }),
+  plant('Heliconia rostrata', 'heliconia, lobster claw, balisier', houseplant, { leaf: ['oblong', 1], organ: ['pod', 0.16, '#e0281e', '#f5d02a'], ...lush, grammar: { rules: [...potted(scapes('F(1.5)F(1.3)H', 'F(1.4)F(1.2)H')), { symbol: 'H', successor: '&(70)F(0.3)[+(60)K]F(0.3)[-(60)K]F(0.3)[+(60)K]F(0.3)[-(60)K]F(0.3)K' }], iterations: 2 } }),
+  plant('Etlingera elatior', 'torch ginger, rose de porcelaine', HABITS.reed, { leaf: ['oblong', 1], organ: ['protea', 0.26, '#e8324f', '#f5a0b0'], ...lush, grammar: { rules: [{ symbol: 'S', successor: '[&(40)L]/(180)F(0.6)[&(44)L]/(180)F(0.6)[&(40)L(0.8)]/(90)[&(160)f(0.4)^(150)F(1.2)K]' }] } }),
+  plant('Monstera deliciosa', 'monstera, swiss cheese plant', houseplant),
+  plant('Philodendron hederaceum', 'philodendron', houseplant, { leaf: ['heart', 0.5], foliage: LEAVES.deep, grammar: { rules: potted('/(137.5)[&(40)S]/(137.5)[&(12)S]', 'L[&(30)f(0.1)L(0.7)]') } }),
+  plant('Alocasia macrorrhizos', 'elephant ear, alocasia, oreille d elephant', houseplant, { leaf: ['heart', 1.1], foliage: LEAVES.dark, form: { trunkRadius: 0.05 } }),
+  plant('Calathea makoyana', 'calathea, peacock plant', houseplant, { leaf: ['oblong', 0.5], foliage: ['#2a4a2a', '#a8d08a', '#c84a6a'], grammar: { rules: potted('/(137.5)[&(40)S]/(137.5)[&(12)S]/(137.5)[&(30)S]/(137.5)[&(20)S]'), iterations: 2, stepLength: 0.2 } }),
+  plant('Ficus elastica', 'rubber plant, rubber tree, caoutchouc', oval, { leaf: ['oblong', 0.26], twig: TWIGS.airy, foliage: LEAVES.dark, bark: BARKS.grey, skin: 'smooth', grammar: { iterations: 6 }, mood: 'studio' }),
+  plant('Ficus lyrata', 'fiddle leaf fig, figuier lyre', oval, { leaf: ['oblong', 0.36], twig: 'F(0.6)L/(137.5)W', foliage: LEAVES.deep, bark: BARKS.grey, skin: 'smooth', grammar: { iterations: 5 }, form: { trunkRadius: 0.08 }, mood: 'studio' }),
+  plant('Schefflera actinophylla', 'umbrella tree, schefflera', multistem, { leaf: ['palmate', 0.3], foliage: LEAVES.deep, bark: BARKS.grey, skin: 'smooth', grammar: { iterations: 5 }, mood: 'studio' }),
+  plant('Pachira aquatica', 'money tree, pachira', multistem, { leaf: ['palmate', 0.34], ...lush, bark: BARKS.cane, skin: 'smooth', grammar: { axiom: '[&(4)F(2)X]/(120)[&(6)F(2.2)X]/(120)[&(5)F(1.8)X]', iterations: 4 } }),
+  plant('Artocarpus altilis', 'breadfruit, arbre a pain', oval, { leaf: ['split', 0.4], twig: TWIGS.sparse, organ: ['berry', 0.24, '#8ab04a', '#b8c86a'], ...lush, bark: BARKS.grey, skin: 'smooth' }),
+  plant('Plumeria rubra', 'frangipani, plumeria, frangipanier', multistem, { leaf: ['oblong', 0.22], twig: 'F(0.6)LLK/(137.5)F(0.3)LLW', organ: ['star', 0.15, '#f8f4e6', '#f2c63a'], bark: BARKS.grey, skin: 'smooth', form: { trunkRadius: 0.16, angleJitter: 0.2 }, grammar: { iterations: 5 }, mood: 'goldenHour' }),
+  plant('Delonix regia', 'flamboyant, flame tree, royal poinciana', umbrella, { leaf: ['frond', 0.44], organ: ['star', 0.14, '#e8301e', '#f5c02a'], foliage: LEAVES.lime, grammar: { rules: [{ symbol: 'A', successor: 'F^(11)F[+(40)ALK/(90)LK]/(180)[-(36)ALK/(90)LL]' }, { symbol: 'L', successor: '' }, { symbol: 'K', successor: '' }] } }),
+  plant('Brugmansia suaveolens', 'angel trumpet, brugmansia, trompette des anges', multistem, { leaf: ['ovate', 0.2], twig: 'F(0.5)LL/(137.5)F(0.5)L[&(120)f(0.1)K]W', organ: ['bell', 0.3, '#f8e8b0', '#f0c86a'], ...lush, grammar: { iterations: 5 } }),
+  plant('Codiaeum variegatum', 'croton', shrub, { leaf: ['oblong', 0.2], foliage: ['#7a1a16', '#f0a02a', '#f5e04a'], bark: BARKS.brown }),
+  plant('Euphorbia pulcherrima', 'poinsettia', shrub, { leaf: ['ovate', 0.16], organ: ['star', 0.3, '#d8141e', '#e8d84a'], foliage: LEAVES.dark, bark: BARKS.stem, mood: 'studio' }),
+  plant('Cordyline fruticosa', 'ti plant, cordyline', dragon, { leaf: ['sword', 0.5], foliage: ['#4a1428', '#c83a6a', '#f08a9a'], form: { trunkRadius: 0.08 }, grammar: { iterations: 3 }, skin: 'ringed' }),
+  plant('Dracaena marginata', 'dracaena, dragon plant', dragon, { leaf: ['linear', 0.5], foliage: LEAVES.deep, form: { trunkRadius: 0.09 }, grammar: { iterations: 4 }, skin: 'ringed', mood: 'studio' }),
+  plant('Nephrolepis exaltata', 'fern, boston fern, fougere', fern, { hints: ['frond', 'undergrowth'] }),
+  plant('Asplenium nidus', 'birds nest fern, nid d oiseau', fern, { leaf: ['oblong', 0.9], foliage: LEAVES.lime }),
+  plant('Platycerium bifurcatum', 'staghorn fern, corne de cerf', fern, { leaf: ['split', 0.8], foliage: LEAVES.grey, grammar: { tropismGravity: 0.2 } }),
+  plant('Phyllostachys edulis', 'bamboo, bambou', bamboo, { hints: ['cane', 'stalk'] }),
+  plant('Phyllostachys nigra', 'black bamboo, bambou noir', bamboo, { bark: ['#141414', '#3a3a34'], skin: 'jointed', foliage: LEAVES.fresh }),
+  plant('Rhizophora mangle', 'mangrove, paletuvier', gnarled, { leaf: ['oblong', 0.18], foliage: LEAVES.deep, bark: BARKS.grey, grammar: { axiom: 'f(2)[&(150)F(3)]/(90)[&(144)F(3)]/(90)[&(154)F(3)]/(90)[&(140)F(3)]F(0.8)[&(50)X]/(140)[&(60)X]/(100)[&(30)X]' }, form: { trunkRadius: 0.16 } }),
+  plant('Strongylodon macrobotrys', 'jade vine, liane de jade', cascade, { leaf: ['trifoliate', 0.16], organ: ['pod', 0.12, '#3fd8b8', '#2a9a9a'], ...lush }),
+  plant('Epipremnum aureum', 'pothos, devils ivy', vine, { leaf: ['heart', 0.24], foliage: ['#2a5a2a', '#8ac84a', '#e8e06a'], grammar: { tropismGravity: 0.5, iterations: 9 } }),
+  plant('Guzmania lingulata', 'bromeliad, guzmania', bromeliad, { organ: ['protea', 0.3, '#e8324f', '#f5cf3d'] }),
+  plant('Zingiber officinale', 'ginger, gingembre', HABITS.reed, { leaf: ['lanceolate', 0.5], organ: ['cone', 0.14, '#c8d84a', '#e87a8a'], foliage: LEAVES.fresh, grammar: { rules: [{ symbol: 'S', successor: 'F(0.5)[&(50)L]/(180)F(0.5)[&(50)L]/(180)F(0.5)[&(50)L]/(180)F(0.5)[&(46)L]/(180)F(0.4)[&(40)L]K' }] } }),
+  plant('Canna indica', 'canna, balisier rouge', clump, { leaf: ['oblong', 0.9], organ: ['lily', 0.3, '#e8301e', '#f5a02a'], foliage: ['#3a2a1e', '#7a5a3a', '#c8603a'] }),
+  plant('Colocasia esculenta', 'taro, colocasia', houseplant, { leaf: ['heart', 0.8], foliage: LEAVES.blue, grammar: { tropismGravity: 0.2 } }),
+  plant('Rafflesia arnoldii', 'rafflesia', basal, { organ: ['poppy', 0.6, '#b8281e', '#e8a07a'], grammar: { axiom: 'F(0.06)K', rules: [] }, form: { trunkRadius: 0.1 } }),
+  plant('Corallodendron lucifer', 'coral, reef, corail, recif', coral, { hints: ['alien', 'bioluminescent', 'crystal', 'abyss', 'nebula', 'cristal', 'nebuleuse', 'fungus', 'mushroom', 'champignon'] }),
+  plant('Cyrtostachys renda', 'lipstick palm, sealing wax palm, palmier rouge a levres', HABITS.reed, { leaf: ['frond', 1.3], bark: ['#a8141e', '#f0382a'], skin: 'jointed', foliage: LEAVES.tropic, grammar: { rules: [{ symbol: 'S', successor: 'F(1.4)F(1.3)F(1.2)[&(30)L]/(137.5)[&(48)L]/(137.5)[&(64)L]/(137.5)[&(20)L]/(137.5)[&(56)L(0.8)]' }] }, mood: 'studio' }),
+  plant('Cananga odorata', 'ylang ylang', cascade, { leaf: ['oblong', 0.18], organ: ['star', 0.16, '#d8e04a', '#a8b82a'], foliage: LEAVES.tropic, mood: 'studio' }),
+];

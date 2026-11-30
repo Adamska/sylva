@@ -16,11 +16,10 @@ import {
   TREE_WORDS,
   type Tint,
 } from './descriptors';
-import { FLOWERS } from './flowerCatalog';
 import { clampParameter as clamp, perturbAngles, vary } from './grammarOps';
 import { createRng, hashString, type Rng } from './random';
 import { fitIterations } from './speciesNormalizer';
-import { DEFAULT_TREE, FLOWERING_TREE, TREE_HINTS, TREES } from './treeCatalog';
+import { DEFAULT_TREE, FLOWERING_TREE, FLOWERS, TREE_HINTS, TREES } from './plants';
 import { bearsOrgans, cultivate, type Archetype, type Variety } from './varieties';
 import { findMatches, findNearest, hasWord, readText, withoutWord, withoutWords, type Match, type Reading } from './wordMatch';
 
@@ -31,6 +30,8 @@ interface Resolution {
 }
 
 const AXIOM_LIMIT = 120;
+const RULE_LIMIT = 200;
+const within = (text: string, limit: number, fallback: string) => (text.length <= limit ? text : fallback);
 const EPITHET_STEMS = ['aur', 'luc', 'umbr', 'vir', 'sol', 'noct', 'arg', 'flamm', 'cael', 'sylv', 'vesper', 'ign'];
 const EPITHET_ENDINGS = ['ea', 'ata', 'ifera', 'escens', 'ina', 'osa', 'ensis', 'ella'];
 
@@ -115,8 +116,8 @@ export function interpretPrompt(prompt: string): Interpretation {
   const swayed = perturbAngles(grammar.axiom, rng, 0.14);
 
   const tuned = {
-    axiom: swayed.length <= AXIOM_LIMIT ? swayed : grammar.axiom,
-    rules: grammar.rules.map((rule) => ({ symbol: rule.symbol, successor: perturbAngles(rule.successor, rng, 0.14) })),
+    axiom: within(swayed, AXIOM_LIMIT, grammar.axiom),
+    rules: grammar.rules.map((rule) => ({ symbol: rule.symbol, successor: within(perturbAngles(rule.successor, rng, 0.14), RULE_LIMIT, rule.successor) })),
     iterations: clamp('iterations', grammar.iterations + lushness),
     angleDeg: clamp('angleDeg', grammar.angleDeg * vary(rng, 0.12)),
     stepLength: clamp('stepLength', grammar.stepLength * stature * vary(rng, 0.08)),
@@ -127,7 +128,7 @@ export function interpretPrompt(prompt: string): Interpretation {
 
   const species = speciesSchema.parse({
     name: titleCase(text) || 'Unnamed Specimen',
-    latin: `${archetype.genus} ${epithet}`,
+    latin: archetype.genus.includes(' ') ? archetype.genus : `${archetype.genus} ${epithet}`,
     grammar: fitIterations(tuned, seed),
     form: {
       ...form,

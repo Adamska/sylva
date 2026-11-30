@@ -1,4 +1,4 @@
-import type { Grammar, LeafShape, LightingMood, OrganShape, Palette, PlantForm, Species } from '@/types/botany';
+import { isFruit, type BarkStyle, type Grammar, type LeafShape, type LightingMood, type OrganShape, type Palette, type PlantForm, type Species } from '@/types/botany';
 
 export type Template = Omit<Species, 'name' | 'latin' | 'seed'>;
 
@@ -10,6 +10,8 @@ export interface Variety {
   leaf?: readonly [shape: LeafShape, size: number];
   organ?: readonly [shape: OrganShape, size: number, petal: string, heart: string];
   bark?: readonly [dark: string, light: string];
+  skin?: BarkStyle;
+  twig?: string;
   foliage?: readonly [deep: string, bright: string, subsurface: string];
   grammar?: Partial<Grammar>;
   form?: Partial<PlantForm>;
@@ -23,9 +25,15 @@ export interface Archetype {
 }
 
 const HOSTED_FLOWER_SIZE = 0.2;
+const TWIG_SYMBOL = 'W';
 
-export const flowers = (variety: Variety) => variety.organ !== undefined && variety.organ[0] !== 'berry';
+export const flowers = (variety: Variety) => variety.organ !== undefined && !isFruit(variety.organ[0]);
 export const bearsOrgans = (template: Template) => [template.grammar.axiom, ...template.grammar.rules.map((rule) => rule.successor)].some((sentence) => sentence.includes('K'));
+
+const retwig = (grammar: Grammar, twig?: string): Grammar =>
+  twig ? { ...grammar, rules: grammar.rules.map((rule) => (rule.symbol === TWIG_SYMBOL ? { ...rule, successor: twig } : rule)) } : grammar;
+
+export const plant = (genus: string, words: string, base: Template, traits: Omit<Variety, 'genus' | 'words' | 'base'> = {}): Variety => ({ genus, words: words.split(', '), base, ...traits });
 
 export function cultivate(variety: Variety, host?: Template): Archetype {
   const { grammar, form, palette, mood } = host ?? variety.base;
@@ -37,8 +45,8 @@ export function cultivate(variety: Variety, host?: Template): Archetype {
     genus: variety.genus,
     petalsOnly: flowers(variety),
     template: {
-      grammar: host ? grammar : { ...grammar, ...variety.grammar },
-      form: { ...form, ...(host ? null : variety.form), leafShape, leafSize, organShape, organSize: host ? Math.min(organSize, HOSTED_FLOWER_SIZE) : organSize },
+      grammar: host ? grammar : { ...retwig(grammar, variety.twig), ...variety.grammar },
+      form: { ...form, ...(host ? null : variety.form), leafShape, leafSize, organShape, organSize: host ? Math.min(organSize, HOSTED_FLOWER_SIZE) : organSize, barkStyle: (!host && variety.skin) || form.barkStyle },
       palette: { ...palette, barkDark, barkLight, leafDeep, leafBright, subsurface, organ, organCore },
       mood: (!host && variety.mood) || mood,
     },
@@ -48,12 +56,20 @@ export function cultivate(variety: Variety, host?: Template): Archetype {
 type Numbers = readonly [iterations: number, angleDeg: number, stepLength: number, radiusScale: number, tropismGravity: number];
 type Build = readonly [trunkRadius: number, lengthDecay: number, angleJitter: number, leafShape: LeafShape, leafSize: number];
 
-export function habit(axiom: string, rules: readonly (readonly [string, string])[], numbers: Numbers, build: Build, palette: Palette, mood: LightingMood): Template {
+export function habit(
+  axiom: string,
+  rules: readonly (readonly [string, string])[],
+  numbers: Numbers,
+  build: Build,
+  palette: Palette,
+  mood: LightingMood,
+  traits: Partial<PlantForm> = {},
+): Template {
   const [iterations, angleDeg, stepLength, radiusScale, tropismGravity] = numbers;
   const [trunkRadius, lengthDecay, angleJitter, leafShape, leafSize] = build;
   return {
     grammar: { axiom, rules: rules.map(([symbol, successor]) => ({ symbol, successor })), iterations, angleDeg, stepLength, radiusScale, tropismGravity },
-    form: { trunkRadius, lengthDecay, angleJitter, leafShape, leafSize, organShape: 'blossom', organSize: 0.12 },
+    form: { trunkRadius, lengthDecay, angleJitter, leafShape, leafSize, organShape: 'blossom', organSize: 0.12, barkStyle: 'furrowed', ...traits },
     palette,
     mood,
   };

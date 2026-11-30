@@ -9,7 +9,7 @@ import type { SpecimenStats } from '@/engine/meshBuilder';
 import { useBotanyStore } from '@/store/useBotanyStore';
 import { Grove } from './Grove';
 import { MOODS } from './moods';
-import { applyMood, applyPalette, createSpecimenMaterials, organScale } from './specimenMaterials';
+import { applyForm, applyMood, applyPalette, createSpecimenMaterials, organScale } from './specimenMaterials';
 import { studio, type DisplayedSpecimen } from './studioBridge';
 
 export const STAGE_ENVELOPE = { height: 4.6, spread: 2.7 } as const;
@@ -58,7 +58,7 @@ export function BotanicalSpecimen() {
     void requestBuild({ grammar, form, seed }).then((data) => {
       if (stale) return;
       release(staged.current);
-      staged.current = { bark: toGeometry(data.bark), foliage: toGeometry(data.foliage), stats: data.stats, trunkRadius: form.trunkRadius };
+      staged.current = { bark: toGeometry(data.bark), foliage: toGeometry(data.foliage), stats: data.stats, trunkRadius: form.trunkRadius, form };
       motion.current.awaiting = false;
       useBotanyStore.getState().reportStats(data.stats);
     });
@@ -101,6 +101,7 @@ export function BotanicalSpecimen() {
       uniforms.uSpecimenHeight.value = next.stats.height;
       uniforms.uTrunkRadius.value = next.trunkRadius;
       applyPalette(uniforms, species.palette);
+      applyForm(uniforms, next.form);
     }
 
     current.windClock += step * wind.speed;

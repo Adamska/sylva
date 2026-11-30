@@ -1,7 +1,30 @@
 import { z } from 'zod';
 
-export const LEAF_SHAPES = ['lanceolate', 'needle', 'sword', 'ovate', 'polyp', 'lobed', 'round', 'palmate'] as const;
-export const ORGAN_SHAPES = [
+export const LEAF_SHAPES = [
+  'lanceolate',
+  'needle',
+  'sword',
+  'ovate',
+  'polyp',
+  'lobed',
+  'round',
+  'palmate',
+  'heart',
+  'maple',
+  'fan',
+  'pinnate',
+  'frond',
+  'serrate',
+  'linear',
+  'oblong',
+  'split',
+  'scale',
+  'holly',
+  'trifoliate',
+  'pad',
+] as const;
+export const FRUIT_SHAPES = ['berry', 'cone', 'pod', 'spike', 'cluster', 'egg'] as const;
+export const FLOWER_SHAPES = [
   'blossom',
   'daisy',
   'sunflower',
@@ -16,12 +39,25 @@ export const ORGAN_SHAPES = [
   'star',
   'orchid',
   'calla',
-  'berry',
+  'iris',
+  'hibiscus',
+  'lotus',
+  'thistle',
+  'bird',
+  'protea',
+  'passion',
+  'puff',
 ] as const;
+export const ORGAN_SHAPES = [...FLOWER_SHAPES, ...FRUIT_SHAPES] as const;
+export const BARK_STYLES = ['furrowed', 'plated', 'smooth', 'papery', 'banded', 'ringed', 'flaky', 'fibrous', 'ribbed', 'jointed'] as const;
 export const LIGHTING_MOODS = ['goldenHour', 'studio', 'moonlit', 'abyssal', 'dawn'] as const;
 
 export type LeafShape = (typeof LEAF_SHAPES)[number];
-export type OrganShape = (typeof ORGAN_SHAPES)[number];
+export type FruitShape = (typeof FRUIT_SHAPES)[number];
+export type FlowerShape = (typeof FLOWER_SHAPES)[number];
+export type OrganShape = FlowerShape | FruitShape;
+export type BarkStyle = (typeof BARK_STYLES)[number];
+export const isFruit = (shape: OrganShape): shape is FruitShape => (FRUIT_SHAPES as readonly string[]).includes(shape);
 export type LightingMood = (typeof LIGHTING_MOODS)[number];
 
 export interface NumericRange {
@@ -74,6 +110,7 @@ export const formSchema = z.object({
   leafSize: ranged(PARAMETER_RANGES.leafSize),
   organShape: z.enum(ORGAN_SHAPES),
   organSize: ranged(PARAMETER_RANGES.organSize),
+  barkStyle: z.enum(BARK_STYLES).default('furrowed'),
 });
 
 export const paletteSchema = z.object({

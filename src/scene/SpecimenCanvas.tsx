@@ -2,7 +2,7 @@
 
 import { OrbitControls } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
-import { Bloom, DepthOfField, EffectComposer, ToneMapping } from '@react-three/postprocessing';
+import { Bloom, DepthOfField, EffectComposer, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import { useBotanyStore } from '@/store/useBotanyStore';
 import { Atmosphere } from './Atmosphere';
@@ -49,6 +49,7 @@ export default function SpecimenCanvas() {
         {depthOfField > 0 ? <DepthOfField target={[0, focusHeight, 0]} focalLength={0.025} bokehScale={depthOfField * 3} /> : <></>}
         <Bloom mipmapBlur intensity={bloom} luminanceThreshold={0.82} luminanceSmoothing={0.3} radius={0.72} />
         <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+        <Vignette offset={0.32} darkness={0.5} />
       </EffectComposer>
       <CameraRig />
       <FrameProbe />

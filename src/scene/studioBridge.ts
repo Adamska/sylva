@@ -1,12 +1,14 @@
 import type { BufferGeometry, Camera, Scene, WebGLRenderer } from 'three';
 import type { OrbitControls } from 'three-stdlib';
 import type { SpecimenStats } from '@/engine/meshBuilder';
+import type { PlantForm } from '@/types/botany';
 
 export interface DisplayedSpecimen {
   bark: BufferGeometry;
   foliage: BufferGeometry;
   stats: SpecimenStats;
   trunkRadius: number;
+  form: PlantForm;
 }
 
 export interface Turntable {

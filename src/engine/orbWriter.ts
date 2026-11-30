@@ -12,6 +12,7 @@ export interface OrbSpec extends OrganSpec {
   segments: number;
   rings: number;
   sway: number;
+  wrap?: boolean;
 }
 
 export const orbVertexCount = (segments: number, rings: number) => (segments + 1) * (rings + 1);
@@ -53,7 +54,7 @@ export function writeOrb(writer: FoliageWriter, spec: OrbSpec): void {
         sx / slope,
         sy / slope,
         sz / slope,
-        0.5,
+        spec.wrap ? segment / segments : 0.5,
         ring / rings,
         spec.sway,
       );

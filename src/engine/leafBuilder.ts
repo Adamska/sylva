@@ -3,21 +3,10 @@ import { bladeIndexCount, bladeVertexCount, FoliageWriter, LEAF_ORGAN } from './
 import type { LimbMetrics } from './limbMetrics';
 import type { MeshData } from './meshData';
 import { measureLeafRoom } from './leafRoom';
+import { SHAPED_LEAVES, type BladeProfile } from './leafShapes';
 import { planOrgans, type OrganFrame, type OrganScratch } from './organBuilder';
 import { createRng } from './random';
 import { ORGAN_NODE, type Skeleton } from './turtle';
-
-interface BladeProfile {
-  aspect: number;
-  cluster: number;
-  splayDeg: number;
-  droop: number;
-  fold: number;
-  rows: number;
-  flutter: number;
-  fanDeg?: number;
-  outline: (t: number) => number;
-}
 
 export const LEAF_PROFILES: Record<LeafShape, BladeProfile> = {
   lanceolate: { aspect: 0.17, cluster: 2, splayDeg: 52, droop: 1.5, fold: 0.22, rows: 4, flutter: 1, outline: (t) => Math.sin(Math.PI * t ** 0.8) ** 0.9 },
@@ -34,18 +23,9 @@ export const LEAF_PROFILES: Record<LeafShape, BladeProfile> = {
   },
   ovate: { aspect: 0.56, cluster: 2, splayDeg: 58, droop: 0.7, fold: 0.18, rows: 4, flutter: 0.9, outline: (t) => Math.sin(Math.PI * t ** 0.7) ** 0.75 },
   polyp: { aspect: 0.82, cluster: 4, splayDeg: 68, droop: -0.25, fold: 0.35, rows: 3, flutter: 0.5, outline: (t) => Math.sin(Math.PI * t ** 0.9) ** 0.5 },
-  lobed: {
-    aspect: 0.52,
-    cluster: 2,
-    splayDeg: 56,
-    droop: 0.7,
-    fold: 0.14,
-    rows: 6,
-    flutter: 0.85,
-    outline: (t) => Math.sin(Math.PI * t ** 0.75) ** 0.7 * (0.74 + 0.26 * Math.cos(6 * Math.PI * t)),
-  },
   round: { aspect: 0.96, cluster: 2, splayDeg: 60, droop: 0.5, fold: 0.1, rows: 5, flutter: 1, outline: (t) => Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 2)) },
   palmate: { aspect: 0.3, cluster: 5, splayDeg: 58, droop: 0.6, fold: 0.16, rows: 3, flutter: 0.8, fanDeg: 38, outline: (t) => Math.sin(Math.PI * t ** 0.6) ** 0.8 },
+  ...SHAPED_LEAVES,
 };
 
 export const FOLIAGE_LIMITS = { maxBlades: 42_000, maxOrganVertices: 90_000 } as const;
@@ -179,5 +159,5 @@ export function buildFoliageMesh(skeleton: Skeleton, limbs: LimbMetrics, form: P
     }
   }
 
-  return { mesh: writer.toMesh(), blades: leafBlades + organBlades, truncated: cluster < leaf.cluster || bladeStride > organThin };
+  return { mesh: writer.toMesh(), blades: leafBlades + organBlades, truncated: cluster < leaf.cluster };
 }

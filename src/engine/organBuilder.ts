@@ -1,6 +1,7 @@
-import type { OrganShape } from '@/types/botany';
+import { isFruit, type OrganShape } from '@/types/botany';
 import { FLOWER_PROFILES, type FlowerProfile } from './flowerProfiles';
-import { bladeIndexCount, bladeVertexCount, HEART_ORGAN, HINGE_SHARE, PETAL_ORGAN, type BladeSpec, type FoliageWriter } from './foliageWriter';
+import { bladeIndexCount, bladeVertexCount, HEART_ORGAN, HINGE_SHARE, type BladeSpec, type FoliageWriter } from './foliageWriter';
+import { planFruits } from './fruitBuilder';
 import { orbIndexCount, orbVertexCount, writeOrb, type OrbSpec } from './orbWriter';
 import type { Rng } from './random';
 
@@ -28,34 +29,7 @@ export interface OrganPlan {
 
 const GOLDEN_ANGLE = 2.39996323;
 const DEG_TO_RAD = Math.PI / 180;
-const BERRY_SEGMENTS = 6;
-const BERRY_RINGS = 4;
-const BERRY_SWAY = 0.5;
 const WIDE_HEART = 0.4;
-
-function planBerries(): OrganPlan {
-  return {
-    clearance: 0,
-    blades: 1,
-    vertices: orbVertexCount(BERRY_SEGMENTS, BERRY_RINGS),
-    indices: orbIndexCount(BERRY_SEGMENTS, BERRY_RINGS),
-    write: (writer, spec, _frame, _node, size, widen, rng) => {
-      spec.radius = size * 0.5 * (0.75 + 0.5 * rng()) * widen;
-      spec.cx = spec.ox + (rng() - 0.5) * spec.radius;
-      spec.cy = spec.oy - spec.radius * 1.3;
-      spec.cz = spec.oz + (rng() - 0.5) * spec.radius;
-      spec.phase = rng();
-      spec.organ = PETAL_ORGAN;
-      [spec.ax, spec.ay, spec.az] = [0, -1, 0];
-      [spec.nx, spec.ny, spec.nz] = [0, 1, 0];
-      spec.squash = 1;
-      spec.segments = BERRY_SEGMENTS;
-      spec.rings = BERRY_RINGS;
-      spec.sway = BERRY_SWAY;
-      writeOrb(writer, spec);
-    },
-  };
-}
 
 function planFlowers(profile: FlowerProfile, detail: number): OrganPlan {
   const rows = profile.whorls.map((whorl) => Math.max(1, Math.round(whorl.rows * detail)));
@@ -150,5 +124,5 @@ function planFlowers(profile: FlowerProfile, detail: number): OrganPlan {
 }
 
 export function planOrgans(shape: OrganShape, detail: number): OrganPlan {
-  return shape === 'berry' ? planBerries() : planFlowers(FLOWER_PROFILES[shape], detail);
+  return isFruit(shape) ? planFruits(shape, detail) : planFlowers(FLOWER_PROFILES[shape], detail);
 }

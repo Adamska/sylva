@@ -1,48 +1,11 @@
-import type { OrganShape } from '@/types/botany';
-import { INNER_ORGAN, PETAL_ORGAN, STAMEN_ORGAN } from './foliageWriter';
+import type { FlowerShape } from '@/types/botany';
+import { EXOTIC_FLOWERS } from './exoticFlowers';
+import { INNER_ORGAN } from './foliageWriter';
+import { broad, pointed, rounded, stamens, strap, tongue, whorl, type FlowerProfile } from './petalKit';
 
-export type FlowerShape = Exclude<OrganShape, 'berry'>;
-type Outline = (t: number) => number;
+export type { FlowerProfile } from './petalKit';
 
-export interface PetalWhorl {
-  count: number;
-  splayDeg: number;
-  curlDeg: number;
-  length: number;
-  aspect: number;
-  fold: number;
-  rows: number;
-  inset: number;
-  turnDeg: number | null;
-  tone: number;
-  outline: Outline;
-}
-
-export interface FlowerProfile {
-  whorls: readonly PetalWhorl[];
-  core: number;
-  dome: number;
-  tiltDeg: number;
-  lift: number;
-  flutter: number;
-  scatter: number;
-  clearance: number;
-}
-
-const rounded: Outline = (t) => Math.sin(Math.PI * t ** 0.72) ** 0.6;
-const strap: Outline = (t) => Math.min(1, t * 5) ** 0.5 * (1 - t ** 5) ** 0.5;
-const pointed: Outline = (t) => Math.sin(Math.PI * t ** 0.55) ** 0.8 * (1 - 0.3 * t);
-const broad: Outline = (t) => Math.sin(Math.PI * (0.08 + 0.86 * t) ** 0.8) ** 0.5;
-const tongue: Outline = (t) => Math.min(1, t * 4) ** 0.5 * (1 - 0.55 * t ** 3);
-const anther: Outline = (t) => (t > 0.8 ? 2.6 : 1);
-
-function whorl(count: number, splayDeg: number, curlDeg: number, length: number, aspect: number, outline: Outline, extra: Partial<PetalWhorl> = {}): PetalWhorl {
-  return { count, splayDeg, curlDeg, length, aspect, outline, fold: 0.2, rows: 3, inset: 0, turnDeg: null, tone: PETAL_ORGAN, ...extra };
-}
-
-const stamens = (count: number, splayDeg: number, length: number) => whorl(count, splayDeg, 14, length, 0.045, anther, { fold: 0, rows: 2, tone: STAMEN_ORGAN });
-
-export const FLOWER_PROFILES: Record<FlowerShape, FlowerProfile> = {
+const CLASSIC_FLOWERS = {
   blossom: { whorls: [whorl(5, 62, -12, 1, 0.66, rounded, { fold: 0.16 })], core: 0, dome: 1, tiltDeg: 68, lift: 0.25, flutter: 0.7, scatter: 0.1, clearance: 0 },
   daisy: {
     whorls: [whorl(18, 78, 14, 1, 0.26, strap, { fold: 0.08, inset: 0.24 })],
@@ -179,4 +142,6 @@ export const FLOWER_PROFILES: Record<FlowerShape, FlowerProfile> = {
     scatter: 0.04,
     clearance: 0.5,
   },
-};
+} satisfies Record<string, FlowerProfile>;
+
+export const FLOWER_PROFILES: Record<FlowerShape, FlowerProfile> = { ...CLASSIC_FLOWERS, ...EXOTIC_FLOWERS };

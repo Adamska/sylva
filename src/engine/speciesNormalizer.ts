@@ -121,6 +121,7 @@ export function normalizeSpecies(draft: SpeciesDraft, seed: number): Species {
       leafSize: clampTo(PARAMETER_RANGES.leafSize, draft.form.leafSize, 0.25),
       organShape: draft.form.organShape,
       organSize: clampTo(PARAMETER_RANGES.organSize, draft.form.organSize, 0.12),
+      barkStyle: draft.form.barkStyle,
     },
     palette: normalizePalette(draft.palette),
     mood: draft.mood,

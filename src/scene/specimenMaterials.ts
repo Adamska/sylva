@@ -3,10 +3,14 @@ import barkFragment from '@/shaders/bark.frag';
 import barkVertex from '@/shaders/bark.vert';
 import depthFragment from '@/shaders/depth.frag';
 import foliageFragment from '@/shaders/foliage.frag';
+import foliageDepthFragment from '@/shaders/foliageDepth.frag';
 import foliageVertex from '@/shaders/foliage.vert';
+import leafMaskChunk from '@/shaders/leafMask.glsl';
 import lightingChunk from '@/shaders/lighting.glsl';
+import noiseChunk from '@/shaders/noise.glsl';
 import windChunk from '@/shaders/wind.glsl';
-import type { OrganShape, Palette } from '@/types/botany';
+import { BARK_STYLES, isFruit, LEAF_SHAPES, ORGAN_SHAPES, type OrganShape, type Palette, type PlantForm } from '@/types/botany';
+import { LEAF_PROFILES } from '@/engine/leafBuilder';
 import type { MoodPreset } from './moods';
 
 function createUniforms() {
@@ -26,6 +30,10 @@ function createUniforms() {
     uFlutter: { value: 1 },
     uTranslucency: { value: 1 },
     uBarkRelief: { value: 1 },
+    uBarkStyle: { value: 0 },
+    uLeafStyle: { value: 0 },
+    uLeafAspect: { value: 0.5 },
+    uOrganStyle: { value: 0 },
     uGlow: { value: 0 },
     uKeyDirection: { value: new Vector3(0, 1, 0) },
     uKeyColor: { value: new Color() },
@@ -67,7 +75,7 @@ export function createSpecimenMaterials(): SpecimenMaterials {
     uniforms: lit,
     lights: true,
     vertexShader: barkVertexShader,
-    fragmentShader: `${lightingChunk}\n${barkFragment}`,
+    fragmentShader: `${lightingChunk}\n${noiseChunk}\n${barkFragment}`,
     side: FrontSide,
   });
   const foliage = new ShaderMaterial({
@@ -75,8 +83,9 @@ export function createSpecimenMaterials(): SpecimenMaterials {
     uniforms: lit,
     lights: true,
     vertexShader: foliageVertexShader,
-    fragmentShader: `${lightingChunk}\n${foliageFragment}`,
+    fragmentShader: `${lightingChunk}\n${leafMaskChunk}\n${foliageFragment}`,
     side: DoubleSide,
+    alphaToCoverage: true,
   });
   const barkDepth = new ShaderMaterial({
     name: 'SylvaBarkDepth',
@@ -88,7 +97,7 @@ export function createSpecimenMaterials(): SpecimenMaterials {
     name: 'SylvaFoliageDepth',
     uniforms,
     vertexShader: foliageVertexShader,
-    fragmentShader: depthFragment,
+    fragmentShader: `${leafMaskChunk}\n${foliageDepthFragment}`,
     side: DoubleSide,
   });
 
@@ -108,6 +117,13 @@ export function applyPalette(uniforms: SpecimenUniforms, palette: Palette): void
   uniforms.uGlow.value = palette.glow;
 }
 
+export function applyForm(uniforms: SpecimenUniforms, form: PlantForm): void {
+  uniforms.uBarkStyle.value = BARK_STYLES.indexOf(form.barkStyle);
+  uniforms.uLeafStyle.value = LEAF_SHAPES.indexOf(form.leafShape);
+  uniforms.uLeafAspect.value = LEAF_PROFILES[form.leafShape].aspect;
+  uniforms.uOrganStyle.value = ORGAN_SHAPES.indexOf(form.organShape);
+}
+
 export function applyMood(uniforms: SpecimenUniforms, mood: MoodPreset): void {
   uniforms.uKeyDirection.value.set(...mood.keyPosition).normalize();
   uniforms.uKeyColor.value.set(mood.keyColor).multiplyScalar(mood.keyIntensity * mood.exposure);
@@ -124,7 +140,7 @@ const ramp = (from: number, to: number, value: number) => {
 };
 
 export function organScale(shape: OrganShape, season: number): number {
-  if (shape === 'berry') return ramp(0.16, 0.3, season) * (1 - ramp(0.86, 0.97, season));
+  if (isFruit(shape)) return ramp(0.16, 0.3, season) * (1 - ramp(0.86, 0.97, season));
   if (shape === 'blossom') return ramp(0.02, 0.14, season) * (1 - ramp(0.42, 0.56, season));
   return ramp(0.04, 0.2, season) * (1 - ramp(0.62, 0.78, season));
 }

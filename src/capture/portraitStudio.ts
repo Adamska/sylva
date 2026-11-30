@@ -1,7 +1,7 @@
 import { MathUtils, Mesh, PerspectiveCamera, Scene, type BufferGeometry, type WebGLRenderer } from 'three';
 import type { SpecimenStats } from '@/engine/meshBuilder';
 import { MOODS } from '@/scene/moods';
-import { applyMood, applyPalette, createSpecimenMaterials, organScale, type SpecimenMaterials } from '@/scene/specimenMaterials';
+import { applyForm, applyMood, applyPalette, createSpecimenMaterials, organScale, type SpecimenMaterials } from '@/scene/specimenMaterials';
 import type { LightingMood, Species } from '@/types/botany';
 import { renderSnapshot } from './snapshot';
 
@@ -47,6 +47,7 @@ export function renderPortrait(gl: WebGLRenderer, request: PortraitRequest): HTM
   const { uniforms } = materials;
 
   applyPalette(uniforms, species.palette);
+  applyForm(uniforms, species.form);
   applyMood(uniforms, MOODS[request.mood ?? species.mood]);
   uniforms.uWindStrength.value = 0;
   uniforms.uFlutter.value = 0;

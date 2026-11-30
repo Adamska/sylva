@@ -35,7 +35,7 @@ export function buildSpecimen(inputs: GrowthInputs): SpecimenData {
   const expansion = expandGrammar(inputs.grammar, inputs.seed);
   const skeleton = interpretSentence(expansion, inputs.grammar, inputs.form, inputs.seed);
   const limbs = measureLimbs(skeleton, inputs.grammar, inputs.form);
-  const bark = buildBarkMesh(skeleton, limbs, inputs.form.trunkRadius, detail);
+  const bark = buildBarkMesh(skeleton, limbs, inputs.form, detail);
   const foliage = buildFoliageMesh(skeleton, limbs, inputs.form, inputs.seed, detail);
   const bounds = measureBounds(bark, foliage.mesh);
 
