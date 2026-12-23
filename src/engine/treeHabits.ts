@@ -2,7 +2,7 @@ import type { Species } from '@/types/botany';
 import { SPECIES_PRESETS } from '@/types/presets';
 import { habit, ring, type Template } from './varieties';
 
-const [cherry, willow, pine, agave, coral] = SPECIES_PRESETS.map((preset) => preset.species);
+const [cherry, willow, pine, agave] = SPECIES_PRESETS.map((preset) => preset.species);
 const fromPreset = ({ grammar, form, palette, mood }: Species): Template => ({ grammar, form, palette, mood });
 
 const greens = { leafDeep: '#2c5a26', leafBright: '#93c552', subsurface: '#dfe45a', organ: '#f3d2dc', organCore: '#e8b83a', glow: 0 };
@@ -29,7 +29,18 @@ export const TREE_HABITS = {
   cascade: regrow(willow, 'F(0.6)L/(137.5)F(0.6)K/(137.5)F(0.6)K/(137.5)F(0.6)KW'),
   pine: fromPreset(pine),
   agave: fromPreset(agave),
-  coral: fromPreset(coral),
+  coral: habit(
+    'F(1.1)A',
+    [
+      ['A', 'FL[&(38)/(18)A][^(34)\\(42)A]/(92)[+(30)A]'],
+      ['L', ''],
+    ],
+    [7, 27, 0.62, 0.74, -0.14],
+    [0.17, 0.86, 0.3, 'polyp', 0.085],
+    { barkDark: '#0b1f33', barkLight: '#2b6f8f', leafDeep: '#0f5fa8', leafBright: '#3fe9ff', subsurface: '#ff4fc8', organ: '#ff7ad9', organCore: '#ffe36a', glow: 0.85 },
+    'abyssal',
+    { barkStyle: 'smooth' },
+  ),
   bush: habit('[&(16)A]/(118)[&(24)A]/(127)[&(12)A]/(115)[&(28)A]', [['A', 'FLL[+(32)/(40)A]/(137.5)[-(28)A]']], [6, 30, 0.46, 0.72, 0.08], [0.07, 0.9, 0.34, 'ovate', 0.2], { ...woodland, barkDark: '#2b2118', barkLight: '#6f5a41' }, 'studio'),
   bamboo: habit(
     '[&(4)S]/(97)[&(8)f(0.6)^(3)S]/(131)[&(6)f(0.4)^(2)S]/(110)[&(10)f(0.7)^(4)S]/(125)[&(3)f(0.3)S]',

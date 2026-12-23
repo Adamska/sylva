@@ -3,10 +3,10 @@
 import { useEffect } from 'react';
 import { createThumbnail } from '@/capture/thumbnails';
 import { CATALOG } from '@/engine/catalog';
+import { FEATURED } from '@/engine/featured';
 import { useBotanyStore } from '@/store/useBotanyStore';
 import { useHerbariumStore } from '@/store/useHerbariumStore';
 import { saveToHerbarium } from '@/studio/actions';
-import { SPECIES_PRESETS } from '@/types/presets';
 
 interface CardProps {
   caption: string;
@@ -67,7 +67,7 @@ export function HerbariumShelf() {
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      for (const preset of SPECIES_PRESETS) {
+      for (const preset of FEATURED) {
         if (cancelled || useHerbariumStore.getState().presetThumbnails[preset.id]) continue;
         const thumbnail = await createThumbnail(preset.species);
         if (!cancelled) useHerbariumStore.getState().setPresetThumbnail(preset.id, thumbnail);
@@ -91,7 +91,7 @@ export function HerbariumShelf() {
           <span className="text-[10.5px] leading-tight text-bone">Catalogue</span>
         </span>
       </button>
-      {SPECIES_PRESETS.map((preset, index) => (
+      {FEATURED.map((preset, index) => (
         <SpecimenCard
           key={preset.id}
           caption={`No. ${String(index + 1).padStart(2, '0')}`}

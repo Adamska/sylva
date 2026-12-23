@@ -1,8 +1,8 @@
+import { FEATURED } from '@/engine/featured';
 import { playGrowth } from '@/scene/lifeClock';
 import { MOODS } from '@/scene/moods';
 import { useBotanyStore } from '@/store/useBotanyStore';
 import { LIGHTING_MOODS } from '@/types/botany';
-import { SPECIES_PRESETS } from '@/types/presets';
 import { copyShareLink, EXPORT_ACTIONS, saveToHerbarium } from './actions';
 import { REFINEMENTS } from './refinements';
 
@@ -23,7 +23,7 @@ const SEASONS = [
 ] as const;
 
 export const COMMANDS: readonly Command[] = [
-  ...SPECIES_PRESETS.map((preset, index) => ({
+  ...FEATURED.map((preset, index) => ({
     id: `preset-${preset.id}`,
     group: 'Herbarium',
     title: preset.species.name,

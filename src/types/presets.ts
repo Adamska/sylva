@@ -140,38 +140,4 @@ export const SPECIES_PRESETS: readonly SpeciesPreset[] = [
       seed: 733,
     },
   },
-  {
-    id: 'coral-tree',
-    species: {
-      name: 'Bioluminescent Coral Tree',
-      latin: 'Corallodendron lucifer',
-      grammar: {
-        axiom: 'F(1.1)A',
-        rules: [
-          { symbol: 'A', successor: 'FL[&(38)/(18)A][^(34)\\(42)A]/(92)[+(30)A]' },
-          { symbol: 'L', successor: '' },
-        ],
-        iterations: 7,
-        angleDeg: 27,
-        stepLength: 0.62,
-        radiusScale: 0.74,
-        tropismGravity: -0.14,
-      },
-      form: { trunkRadius: 0.17, lengthDecay: 0.86, angleJitter: 0.3, leafShape: 'polyp', leafSize: 0.085, organShape: 'blossom', organSize: 0.12, barkStyle: 'smooth', ground: 'moss' },
-      palette: {
-        barkDark: '#0b1f33',
-        barkLight: '#2b6f8f',
-        leafDeep: '#0f5fa8',
-        leafBright: '#3fe9ff',
-        subsurface: '#ff4fc8',
-        organ: '#ff7ad9',
-        organCore: '#ffe36a',
-        glow: 0.85,
-      },
-      mood: 'abyssal',
-      seed: 90210,
-    },
-  },
 ];
-
-export const DEFAULT_PRESET = SPECIES_PRESETS[0];

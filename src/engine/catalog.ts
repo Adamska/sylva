@@ -1,5 +1,5 @@
 import type { Species } from '@/types/botany';
-import { SPECIES_PRESETS } from '@/types/presets';
+import { FEATURED } from './featured';
 import { synthesizeSpecies, titleCase } from './grammarSynth';
 import { PLANT_GROUPS, PLANT_SETS } from './plants';
 import type { Variety } from './varieties';
@@ -40,7 +40,7 @@ function fromVariety(variety: Variety, group: CatalogGroup): CatalogEntry {
   };
 }
 
-const featured: CatalogEntry[] = SPECIES_PRESETS.map(({ id, species }) => ({
+const featured: CatalogEntry[] = FEATURED.map(({ id, species }) => ({
   id,
   name: species.name,
   label: species.name.toLowerCase(),

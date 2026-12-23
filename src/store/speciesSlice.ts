@@ -1,8 +1,8 @@
 import type { StateCreator } from 'zustand';
+import { CHRISTMAS_TREE, FEATURED } from '@/engine/featured';
 import { interpretPrompt } from '@/engine/grammarSynth';
 import { MAX_RULES, speciesSchema, type Grammar, type LightingMood, type Palette, type PlantForm, type ProductionRule, type Species } from '@/types/botany';
 import type { GrammarResponse, GrammarSource } from '@/types/grammarApi';
-import { DEFAULT_PRESET, SPECIES_PRESETS } from '@/types/presets';
 import type { BotanyState } from './useBotanyStore';
 
 export type TaskStatus = 'idle' | 'working' | 'done' | 'error';
@@ -70,15 +70,15 @@ export const createSpeciesSlice: StateCreator<BotanyState, [], [], SpeciesSlice>
     edit(tag, (species) => ({ grammar: { ...species.grammar, ...change(species.grammar) } }));
 
   return {
-    species: DEFAULT_PRESET.species,
-    presetId: DEFAULT_PRESET.id,
+    species: CHRISTMAS_TREE.species,
+    presetId: CHRISTMAS_TREE.id,
     growthCycle: 0,
     past: [],
     future: [],
     generation: IDLE_GENERATION,
 
     selectPreset: (id) => {
-      const preset = SPECIES_PRESETS.find((candidate) => candidate.id === id);
+      const preset = FEATURED.find((candidate) => candidate.id === id);
       if (preset) get().adoptSpecies(preset.species, preset.id);
     },
     adoptSpecies: (species, presetId = null) =>

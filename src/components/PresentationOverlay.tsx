@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect } from 'react';
+import { FEATURED } from '@/engine/featured';
 import { useBotanyStore } from '@/store/useBotanyStore';
-import { SPECIES_PRESETS } from '@/types/presets';
 
 const DWELL_MS = 40_000;
 
@@ -14,8 +14,8 @@ export function PresentationOverlay() {
   useEffect(() => {
     const timer = setInterval(() => {
       const { presetId, selectPreset } = useBotanyStore.getState();
-      const index = SPECIES_PRESETS.findIndex((preset) => preset.id === presetId);
-      selectPreset(SPECIES_PRESETS[(index + 1) % SPECIES_PRESETS.length].id);
+      const index = FEATURED.findIndex((preset) => preset.id === presetId);
+      selectPreset(FEATURED[(index + 1) % FEATURED.length].id);
     }, DWELL_MS);
     return () => clearInterval(timer);
   }, []);

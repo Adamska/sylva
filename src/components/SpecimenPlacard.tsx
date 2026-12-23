@@ -1,14 +1,14 @@
 'use client';
 
+import { FEATURED } from '@/engine/featured';
 import { useBotanyStore } from '@/store/useBotanyStore';
-import { SPECIES_PRESETS } from '@/types/presets';
 
 export function SpecimenPlacard() {
   const name = useBotanyStore((state) => state.species.name);
   const latin = useBotanyStore((state) => state.species.latin);
   const seed = useBotanyStore((state) => state.species.seed);
   const presetId = useBotanyStore((state) => state.presetId);
-  const presetIndex = SPECIES_PRESETS.findIndex((preset) => preset.id === presetId);
+  const presetIndex = FEATURED.findIndex((preset) => preset.id === presetId);
   const catalogue = presetIndex >= 0 ? `No. ${String(presetIndex + 1).padStart(2, '0')}` : 'Cultivar';
 
   return (
