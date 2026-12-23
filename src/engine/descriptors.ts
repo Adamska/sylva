@@ -24,6 +24,7 @@ export const MOOD_WORDS: readonly (readonly [LightingMood, readonly string[]])[]
   ['abyssal', ['glow', 'glowing', 'bioluminescent', 'neon', 'abyss', 'deep sea', 'alien', 'luminous', 'radioactive', 'abysse', 'abyssal', 'fond marin', 'extraterrestre', 'lumineux', 'lumineuse', 'fluo']],
   ['moonlit', ['moon', 'moonlight', 'moonlit', 'night', 'lunar', 'midnight', 'clair de lune', 'frost', 'ghost', 'winter', 'ice', 'lune', 'nuit', 'lunaire', 'minuit', 'givre', 'fantome', 'hiver', 'glace']],
   ['goldenHour', ['sunset', 'golden', 'autumn', 'dusk', 'savanna', 'ember', 'sun', 'coucher', 'crepuscule', 'dore', 'automne', 'savane', 'soleil', 'braise']],
+  ['aurora', ['aurora borealis', 'northern lights', 'aurore boreale', 'polar night', 'arctic', 'arctique']],
   ['dawn', ['dawn', 'sunrise', 'morning', 'spring', 'pastel', 'mist', 'aube', 'aurore', 'matin', 'printemps', 'brume', 'lever']],
 ];
 
@@ -39,11 +40,13 @@ export const SPARSE_WORDS = ['sparse', 'bare', 'skeletal', 'dead', 'clairseme', 
 export const DROOP_WORDS = ['weeping', 'drooping', 'wilting', 'melting', 'pendulous', 'pleureur', 'tombant', 'retombant', 'fane'];
 export const GNARL_WORDS = ['twisted', 'gnarled', 'wild', 'chaotic', 'windswept', 'tordu', 'noueux', 'sauvage', 'chaotique', 'torture'];
 export const TREE_WORDS = ['tree', 'arbre'];
+export const FESTIVE_WORDS = ['decorated', 'decoration', 'ornament', 'bauble', 'garland', 'tinsel', 'festive', 'decore', 'ornement', 'boule', 'guirlande', 'festif'];
+export const TRIM_WORDS = ['star', 'light', 'top', 'topper', 'ball', 'lit', 'sparkling', 'shiny', 'christmas', 'xmas', 'etoile', 'lumiere', 'sommet', 'cime', 'illumine', 'scintillant', 'noel', 'fete'];
 export const FLOWER_WORDS = ['flower', 'bloom', 'bouquet', 'wildflower', 'floral', 'petal', 'meadow', 'fleur', 'fleuri', 'floraison', 'petale', 'prairie'];
 
 export const STOP_WORDS = [
-  ...['a', 'an', 'the', 'of', 'in', 'at', 'on', 'with', 'and', 'under', 'by', 'some', 'very', 'field', 'garden', 'beautiful', 'pretty'],
-  ...['de', 'du', 'des', 'd', 'le', 'la', 'les', 'l', 'un', 'une', 'au', 'aux', 'en', 'et', 'sous', 'sur', 'dans', 'avec', 'tres', 'champ', 'jardin', 'beau', 'belle', 'joli', 'jolie'],
+  ...['a', 'an', 'the', 'of', 'in', 'at', 'on', 'with', 'and', 'under', 'by', 'for', 'some', 'very', 'field', 'garden', 'beautiful', 'pretty'],
+  ...['de', 'du', 'des', 'd', 'le', 'la', 'les', 'l', 'un', 'une', 'au', 'aux', 'en', 'et', 'sous', 'sur', 'dans', 'avec', 'pour', 'tres', 'champ', 'jardin', 'beau', 'belle', 'joli', 'jolie'],
 ];
 
 export const DESCRIPTOR_WORDS: readonly string[] = [

@@ -7,13 +7,14 @@ import { createThumbnail } from '@/capture/thumbnails';
 import { recordTurntable } from '@/capture/turntable';
 import { requestBuild } from '@/engine/buildClient';
 import { toGeometry } from '@/engine/geometry';
-import type { ExportLevel } from '@/engine/exportScene';
+import type { ExportLevel, ExportTrim } from '@/engine/exportScene';
 import { downloadBlob, exportSpecimenGlb, specimenFileName } from '@/engine/glbExporter';
 import { INSPECTOR_BREAKPOINT, INSPECTOR_SHIFT } from '@/scene/CameraRig';
+import { bakeOrnaments } from '@/scene/ornamentExport';
 import { studio } from '@/scene/studioBridge';
 import { useBotanyStore } from '@/store/useBotanyStore';
 import { useHerbariumStore } from '@/store/useHerbariumStore';
-import type { Species } from '@/types/botany';
+import { isFestive, type Species } from '@/types/botany';
 import { buildShareUrl } from './shareLink';
 
 const TURNTABLE_SECONDS = 8;
@@ -50,7 +51,11 @@ export function requireSpecimen() {
 
 async function buildLevels(species: Species, details: readonly number[]): Promise<ExportLevel[]> {
   const built = await Promise.all(details.map((detail) => requestBuild({ grammar: species.grammar, form: species.form, seed: species.seed, detail, solid: true, cuts: useBotanyStore.getState().cuts })));
-  return built.map((data) => ({ bark: toGeometry(data.bark), foliage: toGeometry(data.foliage) }));
+  return built.map((data) => ({ bark: toGeometry(data.bark), foliage: toGeometry(data.foliage), stats: data.stats }));
+}
+
+function dress(species: Species, level: ExportLevel): ExportTrim | null {
+  return isFestive(species.form) ? bakeOrnaments({ ...level, trunkRadius: species.form.trunkRadius, form: species.form }) : null;
 }
 
 function disposeLevels(levels: readonly ExportLevel[]): void {
@@ -64,7 +69,7 @@ async function exportGlbLevels(details: readonly number[], suffix: string): Prom
   const { species } = useBotanyStore.getState();
   const levels = await buildLevels(species, details);
   try {
-    const buffer = await exportSpecimenGlb({ species, levels, leafStencil: renderLeafStencil(species, false) });
+    const buffer = await exportSpecimenGlb({ species, levels, leafStencil: renderLeafStencil(species, false), trim: dress(species, levels[0]) });
     downloadBlob(new Blob([buffer], { type: 'model/gltf-binary' }), specimenFileName(species, suffix));
   } finally {
     disposeLevels(levels);
@@ -84,7 +89,7 @@ export function exportUsdz(): Promise<void> {
     const { species } = useBotanyStore.getState();
     const [{ exportSpecimenUsdz }, levels] = await Promise.all([import('@/engine/usdzExporter'), buildLevels(species, [USDZ_DETAIL])]);
     try {
-      const buffer = await exportSpecimenUsdz({ species, levels, leafStencil: renderLeafStencil(species, true) });
+      const buffer = await exportSpecimenUsdz({ species, levels, leafStencil: renderLeafStencil(species, true), trim: dress(species, levels[0]) });
       downloadBlob(new Blob([buffer], { type: 'model/vnd.usdz+zip' }), specimenFileName(species, 'usdz'));
     } finally {
       disposeLevels(levels);

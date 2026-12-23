@@ -82,10 +82,45 @@ float bladeOutline(vec2 q, float h, float style) {
   return min(0.5 - length(centre), q.y < 0.5 ? notch * length(centre) : 1.0);
 }
 
-float leafCoverage(vec2 uv) {
+struct Needle {
+  float station;
+  float across;
+  float dice;
+};
+
+const float NEEDLES = 15.0;
+
+Needle needleAt(vec2 uv) {
+  float across = abs(uv.x - 0.5) * 2.0;
+  float side = step(uv.x, 0.5);
+  float station = uv.y * NEEDLES - across * 2.7 + side * 0.5 + 0.18 * sin(uv.y * 47.0 + side * 2.0) * across;
+  return Needle(station, across, fract(sin(floor(station) * 12.9898 + side * 4.1) * 43758.5453));
+}
+
+float sprayCoverage(vec2 uv, float load) {
+  Needle needle = needleAt(uv);
+  float pitch = fwidth(uv.y) * NEEDLES + fwidth(uv.x) * 5.4;
+  float edge = fwidth(uv.x) * 2.0 + 1e-4;
+  float reach = (1.0 - 0.42 * smoothstep(0.7, 1.0, uv.y) - 0.3 * smoothstep(0.16, 0.0, uv.y)) * (0.76 + 0.24 * needle.dice);
+  float along = needle.across / reach;
+  float girth = 0.3 * (1.0 - 0.72 * along * along) + 0.1 * smoothstep(0.3, 0.0, along);
+  float blade = clamp((girth - abs(fract(needle.station) - 0.5)) / max(pitch, 1e-4) + 0.5, 0.0, 1.0);
+  blade = mix(blade, mix(1.0, 0.45, along), smoothstep(0.6, 1.3, pitch)) * clamp((reach - needle.across) / edge + 0.5, 0.0, 1.0);
+  float stem = clamp((0.045 - needle.across) / edge + 0.5, 0.0, 1.0);
+  float fill = clamp((load * (0.2 + 0.08 * sin(uv.y * 19.0)) - needle.across) / max(edge, 0.12) + 0.3, 0.0, 1.0) * smoothstep(0.1, 0.5, load);
+  float ends = clamp(min(uv.y - 0.01, 0.99 - uv.y) / (fwidth(uv.y) + 1e-4) + 0.5, 0.0, 1.0);
+  return max(max(blade, stem), fill) * ends;
+}
+
+float leafCoverage(vec2 uv, float load) {
+  if (uLeafStyle > 21.5) return sprayCoverage(uv, load);
   bool shaped = (uLeafStyle > 4.5 && uLeafStyle < 5.5) || (uLeafStyle > 7.5 && uLeafStyle < 13.5) || uLeafStyle > 15.5;
   if (!shaped) return 1.0;
   float h = uLeafAspect * 0.5;
   float inside = bladeOutline(vec2((uv.x - 0.5) * uLeafAspect, uv.y), h, uLeafStyle);
   return clamp(inside / max(fwidth(inside), 1e-5) + 0.5, 0.0, 1.0);
+}
+
+float leafCoverage(vec2 uv) {
+  return leafCoverage(uv, 0.0);
 }

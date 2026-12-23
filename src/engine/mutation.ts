@@ -14,7 +14,7 @@ export function mutateSpecies(base: Species, seed: number): Species {
   const { grammar, form, palette } = base;
   const hueShift = (rng() * 2 - 1) * 22;
   const iterationStep = rng() < 0.14 ? (rng() < 0.5 ? -1 : 1) : 0;
-  const leafShape = rng() < 0.08 ? LEAF_SHAPES[Math.floor(rng() * LEAF_SHAPES.length)] : form.leafShape;
+  const leafShape = !form.decorated && rng() < 0.08 ? LEAF_SHAPES[Math.floor(rng() * LEAF_SHAPES.length)] : form.leafShape;
 
   const mutated = {
     axiom: perturbAngles(grammar.axiom, rng, 0.18),

@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import type { Camera, Scene } from 'three';
 import { fitScale } from '@/engine/stage';
 import { useBotanyStore } from '@/store/useBotanyStore';
+import { isFestive } from '@/types/botany';
 import { AdaptiveResolution, MAX_PIXEL_RATIO } from './AdaptiveResolution';
 import { Atmosphere } from './Atmosphere';
 import { BotanicalSpecimen } from './BotanicalSpecimen';
@@ -37,6 +38,7 @@ export default function SpecimenCanvas() {
   const bloom = useBotanyStore((state) => state.shading.bloom);
   const depthOfField = useBotanyStore((state) => state.shading.depthOfField);
   const [pixelRatio, setPixelRatio] = useState(MAX_PIXEL_RATIO);
+  const festive = useBotanyStore((state) => isFestive(state.species.form));
   const lite = useBotanyStore((state) => state.quality === 'lite');
 
   useEffect(() => {
@@ -52,13 +54,13 @@ export default function SpecimenCanvas() {
       frameloop={paused ? 'demand' : 'always'}
       shadows="percentage"
       dpr={[1, pixelRatio]}
-      camera={{ position: [6.1, 3.1, 10.1], fov: 30, near: 0.1, far: 90 }}
+      camera={{ position: [6.1, 3.1, 10.1], fov: 30, near: 0.1, far: 190 }}
       gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
     >
       <AdaptiveResolution onChange={setPixelRatio} />
       <StudioStage />
       <group name={AMBIENCE_GROUP}>
-        <Atmosphere />
+        {!festive && <Atmosphere />}
         <Drift />
         <Visitors />
       </group>

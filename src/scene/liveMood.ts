@@ -8,7 +8,7 @@ export interface LiveMood extends MoodLights<Color> {
 }
 
 const TINTS = ['backdrop', 'halo', 'keyColor', 'backColor', 'skyColor', 'groundColor', 'rimColor'] as const;
-const LEVELS = ['keyIntensity', 'backIntensity', 'exposure'] as const;
+const LEVELS = ['keyIntensity', 'backIntensity', 'exposure', 'aurora'] as const;
 const SETTLE_SECONDS = 0.55;
 const LOWEST_SUN = 0.14;
 const HIGHEST_SUN = 1.45;
@@ -29,6 +29,7 @@ function create(preset: MoodPreset): LiveMood {
     groundColor: new Color(preset.groundColor),
     rimColor: new Color(preset.rimColor),
     exposure: preset.exposure,
+    aurora: preset.aurora,
   };
 }
 
@@ -47,6 +48,7 @@ function aim(target: MoodPreset, daylight: number): void {
   goal.keyIntensity = target.keyIntensity * (1 + 0.2 * high - 0.3 * low);
   goal.backIntensity = target.backIntensity * (1 + 0.25 * low);
   goal.exposure = target.exposure;
+  goal.aurora = target.aurora;
 
   const [x, y, z] = target.keyPosition;
   const distance = Math.hypot(x, y, z);

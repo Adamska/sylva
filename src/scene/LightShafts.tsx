@@ -4,23 +4,25 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import { DirectionalLight } from 'three';
 import { useBotanyStore } from '@/store/useBotanyStore';
+import { isFestive } from '@/types/botany';
 import { liveMood } from './liveMood';
 import { ShaftPass } from './shaftPass';
 
 export const BACK_LIGHT = 'sylva-back';
 const DENSITY = 0.0062;
 const GROVE_SHARE = 0.2;
+const FESTIVE_SHARE = 0.3;
 
 export function LightShafts() {
   const pass = useMemo(() => new ShaftPass(), []);
   useEffect(() => () => pass.dispose(), [pass]);
 
   useFrame(({ scene, camera, clock }) => {
-    const { shading, grove } = useBotanyStore.getState();
+    const { shading, grove, species } = useBotanyStore.getState();
     const light = scene.getObjectByName(BACK_LIGHT);
     const { uniforms } = pass;
     const depth = light instanceof DirectionalLight ? light.shadow.map?.depthTexture : null;
-    uniforms.uDensity.value = depth ? DENSITY * shading.haze * (grove ? GROVE_SHARE : 1) : 0;
+    uniforms.uDensity.value = depth ? DENSITY * shading.haze * (grove ? GROVE_SHARE : isFestive(species.form) ? FESTIVE_SHARE : 1) : 0;
     if (!(light instanceof DirectionalLight) || !depth) return;
 
     uniforms.uShadowMap.value = depth;

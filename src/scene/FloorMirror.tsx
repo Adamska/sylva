@@ -2,7 +2,7 @@
 
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
-import { AdditiveBlending, CircleGeometry, Group, LinearMipmapLinearFilter, ShaderMaterial, type Camera, type Object3D, type Scene, type WebGLRenderer } from 'three';
+import { AdditiveBlending, CircleGeometry, Group, LinearMipmapLinearFilter, ShaderMaterial, type Camera, type IUniform, type Object3D, type Scene, type WebGLRenderer } from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import mirrorFragment from '@/shaders/mirror.frag';
 import mirrorVertex from '@/shaders/mirror.vert';
@@ -20,17 +20,32 @@ const shader = {
   fragmentShader: mirrorFragment,
 };
 
-export function FloorMirror({ level, polish }: { level: number; polish: number }) {
+interface FloorMirrorProps {
+  level: number;
+  polish?: number;
+  share?: number;
+  reach?: number;
+  surface?: (mirror: Record<string, IUniform>) => ShaderMaterial;
+}
+
+export function FloorMirror({ level, polish = 1, share = RESOLUTION_SHARE, reach = REACH, surface: dress }: FloorMirrorProps) {
   const gl = useThree((state) => state.gl);
   const size = useThree((state) => state.size);
   const pixelRatio = useThree((state) => state.viewport.dpr);
 
   const { mirror, refresh } = useMemo(() => {
-    const reflector = new Reflector(new CircleGeometry(REACH, 72), { color: 0xffffff, multisample: 0, clipBias: 0.003, shader });
+    const reflector = new Reflector(new CircleGeometry(reach, 72), { color: 0xffffff, multisample: 0, clipBias: 0.003, shader });
     const { texture } = reflector.getRenderTarget();
     texture.generateMipmaps = true;
     texture.minFilter = LinearMipmapLinearFilter;
-    Object.assign(reflector.material, { transparent: true, blending: AdditiveBlending, depthWrite: false });
+    const [plain] = [reflector.material].flat();
+    if (dress && plain instanceof ShaderMaterial) {
+      reflector.material = dress(plain.uniforms);
+      plain.dispose();
+    } else {
+      Object.assign(plain, { transparent: true, blending: AdditiveBlending, depthWrite: false });
+    }
+    reflector.receiveShadow = true;
     reflector.name = AMBIENCE_GROUP;
     reflector.rotation.x = -Math.PI / 2;
     reflector.renderOrder = 2;
@@ -49,7 +64,7 @@ export function FloorMirror({ level, polish }: { level: number; polish: number }
       hidden.length = 0;
     };
     return { mirror: reflector, refresh: draw };
-  }, []);
+  }, [dress, reach]);
 
   useFrame(({ scene, camera }) => {
     if (!mirror.parent) return;
@@ -66,15 +81,16 @@ export function FloorMirror({ level, polish }: { level: number; polish: number }
     () => () => {
       gl.shadowMap.autoUpdate = true;
       mirror.dispose();
+      [mirror.material].flat().forEach((material) => material.dispose());
       mirror.geometry.dispose();
     },
     [gl, mirror],
   );
   useEffect(() => {
-    mirror.getRenderTarget().setSize(Math.round(size.width * pixelRatio * RESOLUTION_SHARE), Math.round(size.height * pixelRatio * RESOLUTION_SHARE));
-  }, [mirror, size, pixelRatio]);
+    mirror.getRenderTarget().setSize(Math.round(size.width * pixelRatio * share), Math.round(size.height * pixelRatio * share));
+  }, [mirror, size, pixelRatio, share]);
   useEffect(() => {
-    if (mirror.material instanceof ShaderMaterial) mirror.material.uniforms.uPolish.value = polish;
+    if (mirror.material instanceof ShaderMaterial && mirror.material.uniforms.uPolish) mirror.material.uniforms.uPolish.value = polish;
   }, [mirror, polish]);
 
   return <primitive object={mirror} position={[0, level + 0.002, 0]} />;

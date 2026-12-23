@@ -10,6 +10,7 @@ import { useBotanyStore } from '@/store/useBotanyStore';
 import { Grove } from './Grove';
 import { currentLife } from './lifeClock';
 import { liveMood } from './liveMood';
+import { Ornaments } from './Ornaments';
 import { createPointerWind } from './pointerWind';
 import { applyForm, applyMood, applyPalette, applySeason, createSpecimenMaterials, easeScan } from './specimenMaterials';
 import { studio, type DisplayedSpecimen } from './studioBridge';
@@ -137,6 +138,7 @@ export function BotanicalSpecimen() {
       <group ref={group}>
         <mesh ref={barkMesh} onClick={prune} material={materials.bark} customDepthMaterial={materials.barkDepth} castShadow receiveShadow frustumCulled={false} dispose={null} />
         <mesh ref={foliageMesh} material={materials.foliage} customDepthMaterial={materials.foliageDepth} castShadow receiveShadow frustumCulled={false} dispose={null} />
+        <Ornaments uniforms={materials.uniforms} />
       </group>
     </>
   );

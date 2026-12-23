@@ -1,4 +1,4 @@
-import { Color, DoubleSide, FrontSide, ShaderMaterial, UniformsLib, UniformsUtils, Vector2, Vector3 } from 'three';
+import { Color, DoubleSide, FrontSide, ShaderMaterial, UniformsLib, UniformsUtils, Vector2, Vector3, Vector4 } from 'three';
 import barkFragment from '@/shaders/bark.frag';
 import barkVertex from '@/shaders/bark.vert';
 import depthFragment from '@/shaders/depth.frag';
@@ -12,7 +12,7 @@ import lightingChunk from '@/shaders/lighting.glsl';
 import noiseChunk from '@/shaders/noise.glsl';
 import shadowChunk from '@/shaders/shadowCoords.glsl';
 import windChunk from '@/shaders/wind.glsl';
-import { BARK_STYLES, isFruit, LEAF_SHAPES, ORGAN_SHAPES, type Ground, type LeafShape, type OrganShape, type Palette, type PlantForm } from '@/types/botany';
+import { BARK_STYLES, isFestive, isFruit, LEAF_SHAPES, ORGAN_SHAPES, type Ground, type LeafShape, type OrganShape, type Palette, type PlantForm } from '@/types/botany';
 import { LEAF_PROFILES } from '@/engine/leafBuilder';
 import { BLANK_SCAN, loadedScan, requestScan, scanTile } from './barkScans';
 import type { MoodLights } from './moods';
@@ -51,6 +51,7 @@ function createUniforms() {
     uBud: { value: 0 },
     uRipeness: { value: 1 },
     uSnow: { value: 0 },
+    uFrost: { value: 0 },
     uHighlightRule: { value: 0 },
     uHighlight: { value: 0 },
     uFlutter: { value: 1 },
@@ -72,6 +73,8 @@ function createUniforms() {
     uLeafBright: { value: new Color() },
     uSubsurface: { value: new Color() },
     uGlowColor: { value: new Color() },
+    uLamp: { value: new Color(0) },
+    uCoil: { value: new Vector4(0, 1, 0, 1) },
     uOrganColor: { value: new Color() },
     uOrganCore: { value: new Color() },
   };
@@ -142,7 +145,7 @@ export function applyPalette(uniforms: SpecimenUniforms, palette: Palette): void
 }
 
 const DEFAULT_GLOSS = 0.5;
-const LEAF_GLOSS: Partial<Record<LeafShape, number>> = { holly: 1, split: 0.9, oblong: 0.85, pad: 0.8, heart: 0.7, sword: 0.65, polyp: 0.7, ovate: 0.6, needle: 0.4, scale: 0.35, frond: 0.4, palm: 0.75, linear: 0.35 };
+const LEAF_GLOSS: Partial<Record<LeafShape, number>> = { holly: 1, split: 0.9, oblong: 0.85, pad: 0.8, heart: 0.7, sword: 0.65, polyp: 0.7, ovate: 0.6, needle: 0.4, scale: 0.35, frond: 0.4, palm: 0.75, linear: 0.35, spray: 0.6 };
 
 const SCAN_FADE_SECONDS = 0.7;
 
@@ -206,4 +209,5 @@ export function applySeason(uniforms: SpecimenUniforms, form: PlantForm, season:
   uniforms.uBud.value = fruit ? 0 : 1 - ramp(0.2, 1, scale);
   uniforms.uRipeness.value = fruit ? ramp(0.28, 0.6, season) : 1;
   uniforms.uSnow.value = snowCover(season, form.ground);
+  uniforms.uFrost.value = isFestive(form) ? 1 : 0;
 }

@@ -6,12 +6,14 @@ import { Color, ShaderMaterial, Vector3, type DirectionalLight, type HemisphereL
 import backdropFragment from '@/shaders/backdrop.frag';
 import backdropVertex from '@/shaders/backdrop.vert';
 import { useBotanyStore } from '@/store/useBotanyStore';
+import { isFestive } from '@/types/botany';
 import { BACK_LIGHT } from './LightShafts';
 import { stepLife } from './lifeClock';
 import { liveMood, stepMood } from './liveMood';
 import { MOODS } from './moods';
 import { AMBIENCE_GROUP } from './studioBridge';
 import { Pedestal } from './Pedestal';
+import { WinterScene } from './winter/WinterScene';
 
 const key = new Vector3();
 
@@ -28,6 +30,7 @@ function createBackdrop(): ShaderMaterial {
 export function StudioStage() {
   const mood = MOODS[useBotanyStore((state) => state.species.mood)];
   const reach = useBotanyStore((state) => (state.grove ? 9.5 : 5.5));
+  const festive = useBotanyStore((state) => isFestive(state.species.form));
   const lite = useBotanyStore((state) => state.quality === 'lite');
   const backdrop = useMemo(createBackdrop, []);
   const sky = useRef<HemisphereLight>(null);
@@ -60,9 +63,11 @@ export function StudioStage() {
 
   return (
     <>
-      <mesh name={AMBIENCE_GROUP} material={backdrop} renderOrder={-10} frustumCulled={false}>
-        <planeGeometry args={[2, 2]} />
-      </mesh>
+      {!festive && (
+        <mesh name={AMBIENCE_GROUP} material={backdrop} renderOrder={-10} frustumCulled={false} dispose={null}>
+          <planeGeometry args={[2, 2]} />
+        </mesh>
+      )}
       <hemisphereLight ref={sky} />
       <directionalLight key={lite ? 'key-lite' : 'key'} ref={keyLight} castShadow shadow-mapSize={lite ? [1024, 1024] : [2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={2.5}>
         <orthographicCamera attach="shadow-camera" args={[-reach, reach, reach + 0.5, -reach * 0.6, 0.5, 30]} />
@@ -70,7 +75,7 @@ export function StudioStage() {
       <directionalLight key={lite ? 'back-lite' : 'back'} ref={backLight} name={BACK_LIGHT} castShadow shadow-mapSize={lite ? [512, 512] : [1024, 1024]} shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={2.5}>
         <orthographicCamera attach="shadow-camera" args={[-reach, reach, reach + 1.5, -reach * 0.7, 0.5, 30]} />
       </directionalLight>
-      <Pedestal mood={mood} />
+      {festive ? <WinterScene /> : <Pedestal mood={mood} />}
     </>
   );
 }

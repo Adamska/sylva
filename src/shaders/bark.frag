@@ -151,6 +151,7 @@ void main() {
   float sun = castShadow(0) * mix(0.6, 1.0, sky);
   float fill = castShadow(1) * mix(0.6, 1.0, sky);
   vec3 light = ambientLight(normal, sky);
+  light += lampLight(vWorldPosition, vShade);
   light += uKeyColor * wrappedDiffuse(normal, uKeyDirection, 0.2) * sun;
   light += uBackColor * wrappedDiffuse(normal, uBackDirection, 0.15) * fill;
   vec3 color = albedo * light * cavity * grounding;

@@ -1,8 +1,9 @@
 import { MathUtils, Mesh, PerspectiveCamera, Scene, type BufferGeometry, type WebGLRenderer } from 'three';
 import type { SpecimenStats } from '@/engine/meshBuilder';
 import { MOODS } from '@/scene/moods';
+import { buildOrnaments, createOrnamentMaterials, lightOrnaments, type OrnamentMaterials } from '@/scene/ornamentKit';
 import { applyForm, applyMood, applyPalette, createSpecimenMaterials, organScale, type SpecimenMaterials } from '@/scene/specimenMaterials';
-import type { LightingMood, Species } from '@/types/botany';
+import { isFestive, type LightingMood, type Species } from '@/types/botany';
 import { renderSnapshot } from './snapshot';
 
 export interface PortraitRequest {
@@ -21,10 +22,12 @@ interface PortraitSet {
   bark: Mesh;
   foliage: Mesh;
   materials: SpecimenMaterials;
+  trim: OrnamentMaterials;
 }
 
 const PORTRAIT_FOV = 26;
 const PORTRAIT_SEASON = 0.3;
+const STAR_ROOM = 1.13;
 const AZIMUTH = MathUtils.degToRad(28);
 const ELEVATION = MathUtils.degToRad(7);
 let portraitSet: PortraitSet | null = null;
@@ -37,12 +40,14 @@ function acquireSet(): PortraitSet {
   bark.frustumCulled = foliage.frustumCulled = false;
   const scene = new Scene();
   scene.add(bark, foliage);
-  portraitSet = { scene, camera: new PerspectiveCamera(PORTRAIT_FOV, 1, 0.1, 120), bark, foliage, materials };
+  const trim = createOrnamentMaterials(materials.uniforms);
+  trim.dress.value = 1;
+  portraitSet = { scene, camera: new PerspectiveCamera(PORTRAIT_FOV, 1, 0.1, 120), bark, foliage, materials, trim };
   return portraitSet;
 }
 
 export function renderPortrait(gl: WebGLRenderer, request: PortraitRequest): HTMLCanvasElement {
-  const { scene, camera, bark, foliage, materials } = acquireSet();
+  const { scene, camera, bark, foliage, materials, trim } = acquireSet();
   const { species, stats, width, height } = request;
   const { uniforms } = materials;
 
@@ -60,8 +65,9 @@ export function renderPortrait(gl: WebGLRenderer, request: PortraitRequest): HTM
 
   const halfTangent = Math.tan(MathUtils.degToRad(PORTRAIT_FOV / 2));
   const aspect = width / height;
-  const distance = Math.max(stats.height / 2 / halfTangent, stats.spread / (halfTangent * aspect)) * 1.1 + stats.spread * 0.35;
-  const focus = stats.height * 0.5;
+  const reach = stats.height * (isFestive(species.form) ? STAR_ROOM : 1);
+  const distance = Math.max(reach / 2 / halfTangent, stats.spread / (halfTangent * aspect)) * 1.1 + stats.spread * 0.35;
+  const focus = reach * 0.5;
   camera.aspect = aspect;
   camera.position.set(Math.sin(AZIMUTH) * Math.cos(ELEVATION) * distance, focus + Math.sin(ELEVATION) * distance, Math.cos(AZIMUTH) * Math.cos(ELEVATION) * distance);
   camera.lookAt(0, focus, 0);
@@ -69,10 +75,17 @@ export function renderPortrait(gl: WebGLRenderer, request: PortraitRequest): HTM
 
   bark.geometry = request.bark;
   foliage.geometry = request.foliage;
-  return renderSnapshot(gl, scene, camera, width, height);
+  const dressing = isFestive(species.form) ? buildOrnaments({ bark: request.bark, foliage: request.foliage, stats, trunkRadius: species.form.trunkRadius, form: species.form }, trim) : null;
+  lightOrnaments(uniforms, dressing, 1, 1);
+  if (dressing) scene.add(dressing.group);
+  const portrait = renderSnapshot(gl, scene, camera, width, height);
+  if (dressing) scene.remove(dressing.group);
+  dressing?.dispose();
+  return portrait;
 }
 
 export function disposePortraitStudio(): void {
   portraitSet?.materials.dispose();
+  portraitSet?.trim.dispose();
   portraitSet = null;
 }

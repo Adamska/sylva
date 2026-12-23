@@ -3,6 +3,7 @@ import { hslToHex } from './colorOps';
 import {
   DESCRIPTOR_WORDS,
   DROOP_WORDS,
+  FESTIVE_WORDS,
   FLOWER_WORDS,
   GLOW_WORDS,
   GNARL_WORDS,
@@ -14,6 +15,7 @@ import {
   TALL_WORDS,
   TINTS,
   TREE_WORDS,
+  TRIM_WORDS,
   type Tint,
 } from './descriptors';
 import { clampParameter as clamp, perturbAngles, vary } from './grammarOps';
@@ -110,8 +112,9 @@ export function interpretPrompt(prompt: string): Interpretation {
   const lushness = hasWord(reading, LUSH_WORDS) ? 1 : hasWord(reading, SPARSE_WORDS) ? -1 : 0;
   const droop = hasWord(reading, DROOP_WORDS) ? 0.35 : 0;
   const gnarl = hasWord(reading, GNARL_WORDS) ? 0.2 : 0;
-  const glow = hasWord(reading, GLOW_WORDS) ? 0.55 + 0.4 * rng() : palette.glow;
-  const tint = TINTS.find((candidate) => hasWord(hues, candidate.words));
+  const decorated = form.decorated === true;
+  const glow = !decorated && hasWord(reading, GLOW_WORDS) ? 0.55 + 0.4 * rng() : palette.glow;
+  const tint = decorated ? undefined : TINTS.find((candidate) => hasWord(hues, candidate.words));
   const recolor = archetype.petalsOnly ? tintPetals : tintPalette;
   const swayed = perturbAngles(grammar.axiom, rng, 0.14);
 
@@ -137,10 +140,11 @@ export function interpretPrompt(prompt: string): Interpretation {
       leafSize: clamp('leafSize', form.leafSize * vary(rng, 0.12) * (lushness < 0 ? 0.7 : 1)),
     },
     palette: tint ? recolor(palette, tint, glow) : { ...palette, glow },
-    mood: MOOD_WORDS.find(([, words]) => hasWord(reading, words))?.[0] ?? mood,
+    mood: MOOD_WORDS.find(([, words]) => hasWord(reading, decorated ? words.filter((candidate) => !isTintWord(candidate)) : words))?.[0] ?? mood,
     seed,
   });
-  return { species, known, complete: known && withoutWords(hues, DESCRIPTOR_WORDS).words.length === 0 };
+  const spoken = decorated ? [...DESCRIPTOR_WORDS, ...FESTIVE_WORDS, ...TRIM_WORDS] : DESCRIPTOR_WORDS;
+  return { species, known, complete: known && withoutWords(hues, spoken).words.length === 0 };
 }
 
 export const synthesizeSpecies = (prompt: string): Species => interpretPrompt(prompt).species;

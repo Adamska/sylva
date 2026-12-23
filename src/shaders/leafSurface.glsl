@@ -50,7 +50,7 @@ Surface leafSurface(vec2 uv) {
   if (leafStyle(10.0)) return radialVeins(uv, vec2(0.5, 0.0), 14.0);
   if (leafStyle(20.0)) return radialVeins(uv, vec2(0.5, 0.5), 9.0);
   if (leafStyle(6.0)) return radialVeins(uv, vec2(0.5, 0.04), 4.5);
-  if (leafStyle(11.0) || leafStyle(12.0) || leafStyle(17.0) || leafStyle(19.0) || leafStyle(21.0)) {
+  if (leafStyle(11.0) || leafStyle(12.0) || leafStyle(17.0) || leafStyle(19.0) || leafStyle(21.0) || leafStyle(22.0)) {
     float rachis = veinLine(abs(uv.x - 0.5) * 2.0, 0.05);
     return Surface(rachis * 0.6, -rachis);
   }

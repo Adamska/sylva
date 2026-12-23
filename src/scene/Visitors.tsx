@@ -10,7 +10,7 @@ import butterflyVertex from '@/shaders/butterfly.vert';
 import fireflyFragment from '@/shaders/firefly.frag';
 import fireflyVertex from '@/shaders/firefly.vert';
 import { useBotanyStore } from '@/store/useBotanyStore';
-import { isFruit, type LightingMood } from '@/types/botany';
+import { isFestive, isFruit, type LightingMood } from '@/types/botany';
 import { currentLife } from './lifeClock';
 import { liveMood } from './liveMood';
 import { applyMood, createLightUniforms, organScale } from './specimenMaterials';
@@ -22,7 +22,7 @@ const PERCHES = 16;
 const WING = 0.062;
 const FLIGHT_SHARE = 0.6;
 const TINTS = ['#f29a2e', '#f4f1e6', '#7fb4ea', '#f0d24a'] as const;
-const NIGHT: ReadonlySet<LightingMood> = new Set(['moonlit', 'abyssal']);
+const NIGHT: ReadonlySet<LightingMood> = new Set(['moonlit', 'abyssal', 'aurora']);
 const UP = new Vector3(0, 1, 0);
 
 function collectPerches(specimen: DisplayedSpecimen): Vector3[] {
@@ -116,7 +116,7 @@ export function Visitors() {
     const wanted = !night && inBloom ? 1 : 0;
     const ease = Math.min(1, delta * 1.5);
     current.presence += (wanted - current.presence) * ease;
-    assets.glow.uActive.value += ((night && specimen ? 1 : 0) - assets.glow.uActive.value) * ease;
+    assets.glow.uActive.value += ((night && specimen && !isFestive(species.form) ? 1 : 0) - assets.glow.uActive.value) * ease;
     assets.glow.uTime.value = clock.elapsedTime;
     if (specimen) assets.glow.uCrown.value.set(specimen.stats.spread * fitScale(specimen.stats) * 0.8 + 0.3, 0.15, specimen.stats.height * fitScale(specimen.stats));
     assets.wings.visible = current.presence > 0.01 && current.perches.length > 0;

@@ -34,6 +34,7 @@ function conifer({ bole, pitch, internode, reach, iterations, step, tropism, gir
   return { ...tree, form: { ...tree.form, organShape: 'cone', organSize: 0.085 } };
 }
 
+const tier = (pitches: readonly number[], bud: string, roll: number) => pitches.map((pitch) => `[&(${pitch})L${bud}]`).join(`/(${roll})`);
 const forest = paint(BARKS.red, LEAVES.dark, '#7a4f2e', '#4a2f1c');
 
 export const CONIFER_HABITS = {
@@ -66,6 +67,21 @@ export const CONIFER_HABITS = {
     palette: paint(BARKS.red, LEAVES.lime, '#8a5a3a', '#5a3a22'),
   }),
   giant: conifer({ bole: 5, pitch: 72, internode: 0.9, reach: 0.42, iterations: 9, step: 0.36, tropism: 0.06, girth: 0.34, decay: 0.6, needle: 0.14, palette: forest }),
+  nordmann: habit(
+    'F(0.22)AF(0.1)L',
+    [
+      ['A', `F(0.34)L${tier([68, 74], 'S', 137)}/(83)F(0.36)L${tier([74, 80, 72, 78, 76, 82], 'B', 60)}/(31)A`],
+      ['B', 'F(0.4)L[+(48)C][-(48)C]/(4)B'],
+      ['C', 'F(0.42)L[+(46)D][-(46)D]C'],
+      ['D', 'F(0.36)LD'],
+      ['S', 'F(0.34)L[+(50)D][-(50)D]S'],
+    ],
+    [9, 40, 0.6, 0.6, -0.08],
+    [0.16, 0.7, 0.12, 'spray', 0.215],
+    paint(['#2b2620', '#8a8274'], ['#0e2a1b', '#2f6a3c', '#9ac46a'], '#7a5a3a', '#4a3220'),
+    'studio',
+    { barkStyle: 'plated' },
+  ),
   whorled: habit(
     'F(1.6)A',
     [

@@ -5,8 +5,7 @@ import type { BufferGeometry } from 'three';
 import { requestBuild } from '@/engine/buildClient';
 import { toGeometry } from '@/engine/geometry';
 import { useBotanyStore } from '@/store/useBotanyStore';
-import { fitScale } from '@/engine/stage';
-import { FLOOR_LEVEL } from './Pedestal';
+import { fitScale, FLOOR_LEVEL } from '@/engine/stage';
 import type { SpecimenMaterials } from './specimenMaterials';
 
 interface Sibling {

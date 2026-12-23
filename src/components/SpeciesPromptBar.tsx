@@ -75,7 +75,7 @@ export function SpeciesPromptBar() {
       )}
 
       <div className="sylva-scroll flex w-full items-center gap-1.5 overflow-x-auto pb-0.5">
-        <span className="shrink-0 pr-1 font-mono text-[9px] uppercase tracking-[0.16em] text-lichen">{hits.length > 0 ? 'Catalogue' : suggesting ? 'Try' : 'Refine'}</span>
+        <span className="sylva-over-scene shrink-0 pr-1 font-mono text-[9px] uppercase tracking-[0.16em] text-bone/75">{hits.length > 0 ? 'Catalogue' : suggesting ? 'Try' : 'Refine'}</span>
         {hits.length > 0
           ? hits.map((hit) => (
               <button key={hit.entry.id} type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => complete(hit)} className={chipClass}>

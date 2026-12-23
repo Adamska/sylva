@@ -1,15 +1,23 @@
 import { BufferAttribute, BufferGeometry, CanvasTexture, Color, DoubleSide, Group, Mesh, MeshStandardMaterial, SRGBColorSpace } from 'three';
 import type { Species } from '@/types/botany';
+import type { SpecimenStats } from './meshBuilder';
 
 export interface ExportLevel {
   bark: BufferGeometry;
   foliage: BufferGeometry;
+  stats: SpecimenStats;
+}
+
+export interface ExportTrim {
+  group: Group;
+  dispose: () => void;
 }
 
 export interface ExportSource {
   species: Species;
   levels: ExportLevel[];
   leafStencil?: HTMLCanvasElement | null;
+  trim?: ExportTrim | null;
 }
 
 export interface ExportScene {
@@ -67,7 +75,7 @@ function subset(name: string, source: BufferGeometry, keep: (vertex: number) => 
   return part;
 }
 
-export function buildExportScene({ species, levels, leafStencil }: ExportSource): ExportScene {
+export function buildExportScene({ species, levels, leafStencil, trim }: ExportSource): ExportScene {
   const { palette } = species;
   const barkDark = new Color(palette.barkDark);
   const barkLight = new Color(palette.barkLight);
@@ -147,9 +155,12 @@ export function buildExportScene({ species, levels, leafStencil }: ExportSource)
     }
   });
 
+  if (trim) root.add(trim.group);
+
   return {
     root,
     dispose: () => {
+      trim?.dispose();
       geometries.forEach((geometry) => geometry.dispose());
       barkMaterial.dispose();
       foliageMaterial.dispose();

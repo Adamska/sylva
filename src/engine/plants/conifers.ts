@@ -1,7 +1,8 @@
+import { FESTIVE_WORDS } from '../descriptors';
 import { BARKS, HABITS, LEAVES } from '../habits';
 import { plant, type Variety } from '../varieties';
 
-const { pine, highcrown, umbrella, gnarled, layered, spruce, fir, cedar, larch, giant, whorled, columnar, oval, oak, mound } = HABITS;
+const { pine, highcrown, umbrella, gnarled, layered, spruce, fir, nordmann, cedar, larch, giant, whorled, columnar, oval, oak, mound } = HABITS;
 
 export const CONIFERS: readonly Variety[] = [
   plant('Pinus sylvestris', 'pine, scots pine, pin', highcrown, { hints: ['conifer', 'evergreen', 'conifere'], bark: ['#4a2a1a', '#c8763a'], skin: 'plated', mood: 'studio' }),
@@ -11,9 +12,11 @@ export const CONIFERS: readonly Variety[] = [
   plant('Pinus strobus', 'white pine, pin blanc', layered, { leaf: ['needle', 0.24], foliage: LEAVES.blue, bark: BARKS.grey, skin: 'plated', grammar: { iterations: 7 } }),
   plant('Pinus longaeva', 'bristlecone pine, pin de bristlecone', gnarled, { leaf: ['needle', 0.14], foliage: LEAVES.dark, bark: ['#6a5a48', '#d9c8a8'], skin: 'fibrous', form: { trunkRadius: 0.3, angleJitter: 0.6 }, grammar: { iterations: 5 } }),
   plant('Pinus mugo', 'mugo pine, dwarf pine, pin mugo', mound, { leaf: ['needle', 0.26], foliage: LEAVES.deep, bark: BARKS.red, form: { trunkRadius: 0.06 }, grammar: { stepLength: 0.26, iterations: 6 } }),
-  plant('Picea abies', 'spruce, epicea', spruce, { hints: ['christmas', 'noel'] }),
+  plant('Picea abies', 'spruce, epicea', spruce),
   plant('Picea pungens', 'blue spruce, epicea bleu', spruce, { foliage: ['#2a4a52', '#7aaab4', '#c0dcd8'], bark: BARKS.grey, skin: 'plated', grammar: { tropismGravity: 0.06 } }),
   plant('Abies alba', 'fir, sapin', fir, { organ: ['cone', 0.09, '#7a5a8a', '#4a3a5a'] }),
+  plant('Abies nordmanniana', 'nordmann fir, caucasian fir, sapin de nordmann', nordmann),
+  plant('Abies nordmanniana', 'christmas tree, xmas tree, sapin de noel, arbre de noel, decorated fir, decorated tree, sapin decore', nordmann, { hints: ['christmas', 'xmas', 'noel', ...FESTIVE_WORDS], foliage: ['#113623', '#33784a', '#9ccf86'], form: { decorated: true }, mood: 'aurora' }),
   plant('Pseudotsuga menziesii', 'douglas fir, sapin de douglas', fir, { foliage: LEAVES.dark, bark: BARKS.red, skin: 'furrowed', grammar: { axiom: 'F(2.6)A', tropismGravity: 0.1 }, form: { trunkRadius: 0.18 } }),
   plant('Tsuga canadensis', 'hemlock, pruche', spruce, { foliage: LEAVES.deep, form: { leafSize: 0.11 }, grammar: { tropismGravity: 0.42 } }),
   plant('Cedrus libani', 'cedar, cedre', cedar),

@@ -23,6 +23,7 @@ export const LEAF_SHAPES = [
   'trifoliate',
   'pad',
   'palm',
+  'spray',
 ] as const;
 export const FRUIT_SHAPES = ['berry', 'cone', 'pod', 'spike', 'cluster', 'egg'] as const;
 export const FLOWER_SHAPES = [
@@ -52,7 +53,7 @@ export const FLOWER_SHAPES = [
 export const ORGAN_SHAPES = [...FLOWER_SHAPES, ...FRUIT_SHAPES] as const;
 export const BARK_STYLES = ['furrowed', 'plated', 'smooth', 'papery', 'banded', 'ringed', 'flaky', 'fibrous', 'ribbed', 'jointed'] as const;
 export const GROUNDS = ['moss', 'sand', 'rock', 'water', 'needles'] as const;
-export const LIGHTING_MOODS = ['goldenHour', 'studio', 'moonlit', 'abyssal', 'dawn'] as const;
+export const LIGHTING_MOODS = ['goldenHour', 'studio', 'moonlit', 'abyssal', 'dawn', 'aurora'] as const;
 
 export type LeafShape = (typeof LEAF_SHAPES)[number];
 export type FruitShape = (typeof FRUIT_SHAPES)[number];
@@ -115,6 +116,7 @@ export const formSchema = z.object({
   organSize: ranged(PARAMETER_RANGES.organSize),
   barkStyle: z.enum(BARK_STYLES).default('furrowed'),
   ground: z.enum(GROUNDS).default('moss'),
+  decorated: z.boolean().optional(),
 });
 
 export const paletteSchema = z.object({
@@ -141,6 +143,7 @@ export const speciesSchema = z.object({
 export type ProductionRule = z.infer<typeof ruleSchema>;
 export type Grammar = z.infer<typeof grammarSchema>;
 export type PlantForm = z.infer<typeof formSchema>;
+export const isFestive = (form: PlantForm): boolean => form.decorated === true && form.leafShape === 'spray';
 export type Palette = z.infer<typeof paletteSchema>;
 export type Species = z.infer<typeof speciesSchema>;
 

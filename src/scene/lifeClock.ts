@@ -1,8 +1,10 @@
 import type { LifeSettings } from '@/store/studioSlice';
 import { useBotanyStore } from '@/store/useBotanyStore';
+import { isFestive } from '@/types/botany';
 
 const YEAR_SECONDS = 60;
 const GROWTH_SECONDS = 14;
+const FESTIVE_SEASON = 0.27;
 
 const show = { year: null as number | null, growth: null as number | null };
 const life: LifeSettings = { age: 1, season: 0.27 };
@@ -35,7 +37,7 @@ export function stepLife(delta: number): void {
     show.growth += delta / GROWTH_SECONDS;
     if (show.growth >= 1) settle(1);
   }
-  life.season = show.year ?? state.life.season;
+  life.season = isFestive(state.species.form) ? FESTIVE_SEASON : (show.year ?? state.life.season);
   life.age = growthProgress() ?? state.life.age;
 }
 

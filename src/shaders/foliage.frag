@@ -10,6 +10,7 @@ uniform float uSeason;
 uniform float uOrganStyle;
 uniform float uRipeness;
 uniform float uSnow;
+uniform float uFrost;
 
 varying vec3 vWorldPosition;
 varying vec3 vWorldNormal;
@@ -35,10 +36,13 @@ float transmittedLight(vec3 normal, vec3 viewDirection, vec3 lightDirection) {
 }
 
 void main() {
-  float coverage = vOrgan < 0.5 ? leafCoverage(vUv) : vCut > 0.5 ? petalCoverage(vUv, vCut, vPhase) : 1.0;
+  vec3 slope = normalize(vWorldNormal) * (gl_FrontFacing ? 1.0 : -1.0);
+  float burden = 0.0;
+  if (uFrost > 0.0) burden = uFrost * smoothstep(-0.1, 0.5, slope.y) * smoothstep(0.22, 0.7, vShade) * smoothstep(0.14, 0.62, 0.86 * valueNoise(vWorldPosition * 1.9 + 3.0) + 0.14 * vPhase);
+  float coverage = vOrgan < 0.5 ? leafCoverage(vUv, burden) : vCut > 0.5 ? petalCoverage(vUv, vCut, vPhase) : 1.0;
   if (coverage < 0.02) discard;
   float upper = gl_FrontFacing ? 1.0 : 0.0;
-  vec3 facing = normalize(vWorldNormal) * (gl_FrontFacing ? 1.0 : -1.0);
+  vec3 facing = slope;
   vec3 viewDirection = normalize(cameraPosition - vWorldPosition);
   float organness = min(vOrgan, 1.0);
   float stamen = step(1.5, vOrgan);
@@ -67,6 +71,18 @@ void main() {
   vec3 underside = mix(leaf, vec3(dot(leaf, LUMA)), 0.28) * 1.16 + uLeafBright * 0.04;
   leaf = mix(mix(underside, underside * 0.8, veins * leafness), leaf, upper);
   leaf = mix(leaf, autumn * mix(0.82, 1.0, upper), vTurn);
+  float pad = 0.0;
+  if (uLeafStyle > 21.5) {
+    Needle needle = needleAt(vUv);
+    float closeness = 1.0 - smoothstep(0.35, 0.9, fwidth(vUv.y) * NEEDLES);
+    float ridge = 1.0 - 2.0 * abs(fract(needle.station) - 0.5);
+    leaf *= mix(0.92, mix(0.5, 1.16, smoothstep(0.34, 0.9, ridge)) * mix(0.8, 1.2, needle.dice), closeness);
+    leaf = mix(leaf, leaf * vec3(1.35, 1.2, 0.75), smoothstep(0.6, 1.0, vUv.y) * 0.55);
+    float stripe = (1.0 - upper) * smoothstep(0.62, 0.8, ridge) * closeness;
+    leaf = mix(leaf, vec3(0.34, 0.44, 0.42), stripe * 0.4);
+    leaf = mix(vec3(0.075, 0.05, 0.03), leaf, smoothstep(0.03, 0.07, needle.across));
+    pad = burden * mix(1.0, 0.3, smoothstep(0.06, 0.75, needle.across)) * mix(0.55, 1.0, needle.dice);
+  }
 
   vec3 petal = uOrganColor * mix(0.58, 1.08, smoothstep(0.0, 0.7, vUv.y)) * mix(0.9, 1.1, vPhase);
   petal = mix(petal, petal * 0.78 + uOrganCore * 0.06, veins * petalness);
@@ -83,6 +99,7 @@ void main() {
   vec3 organ = mix(mix(petal, mix(mix(filament, disc, heart), corona, inner), stamen), rind, fruit);
   organ = mix(mix(uLeafBright, organ, 0.2) * 0.85, organ, uRipeness);
   float snow = uSnow * smoothstep(0.25, 0.65, facing.y + 0.3 * (vPhase - 0.5)) * (1.0 - fruit);
+  snow = max(snow, pad);
   vec3 albedo = mix(mix(leaf, organ, organness), SNOW, snow);
 
   vec3 leafScatter = mix(leaf * leaf * 2.2, mix(uSubsurface, autumn * 1.7, vTurn), 0.55);
@@ -97,6 +114,7 @@ void main() {
   float seat = mix(mix(0.72, 1.0, smoothstep(0.0, 0.3, vUv.y)), 1.0, fruit + heart) * nested;
   vec3 light = ambientLight(normal, sky);
   light += (uKeyColor * 0.07 + uBackColor * 0.05) * mix(vec3(1.0), scatterTint * 1.6, 0.7) * (1.0 - 0.65 * sky);
+  light += lampLight(vWorldPosition, sky) * (1.0 - 0.7 * pad);
   light += uKeyColor * wrappedDiffuse(normal, uKeyDirection, 0.3) * sun;
   light += uBackColor * wrappedDiffuse(normal, uBackDirection, 0.2) * fill;
   vec3 color = albedo * light * seat;

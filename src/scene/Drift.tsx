@@ -10,10 +10,9 @@ import driftVertex from '@/shaders/drift.vert';
 import type { Vessel } from '@/store/studioSlice';
 import { useBotanyStore } from '@/store/useBotanyStore';
 import { isFruit, type LeafShape } from '@/types/botany';
-import { fitScale } from '@/engine/stage';
+import { fitScale, FLOOR_LEVEL } from '@/engine/stage';
 import { currentLife } from './lifeClock';
 import { liveMood } from './liveMood';
-import { FLOOR_LEVEL } from './Pedestal';
 import { applyMood, createLightUniforms, organScale } from './specimenMaterials';
 import { studio } from './studioBridge';
 
@@ -21,7 +20,7 @@ const COUNT = 220;
 const LEDGES: Record<Vessel, number> = { plinth: 0, cloche: 0, pot: 1, tray: 2 };
 const PLENTIFUL = 900;
 const AUTUMN = '#b8540c';
-const EVERGREEN: ReadonlySet<LeafShape> = new Set(['needle', 'scale', 'sword', 'pad', 'frond', 'palm', 'linear']);
+const EVERGREEN: ReadonlySet<LeafShape> = new Set(['needle', 'scale', 'sword', 'pad', 'frond', 'palm', 'linear', 'spray']);
 const DEG_TO_RAD = Math.PI / 180;
 const ramp = (from: number, to: number, value: number) => Math.min(1, Math.max(0, (value - from) / (to - from)));
 

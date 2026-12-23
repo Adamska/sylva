@@ -4,6 +4,7 @@ import { Environment, Lightformer } from '@react-three/drei';
 import { useEffect, useMemo } from 'react';
 import { CanvasTexture, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace } from 'three';
 import { createRng } from '@/engine/random';
+import { FLOOR_LEVEL } from '@/engine/stage';
 import { useBotanyStore } from '@/store/useBotanyStore';
 import { FloorMirror } from './FloorMirror';
 import type { MoodPreset } from './moods';
@@ -12,7 +13,6 @@ import { Terrain } from './Terrain';
 import { Vessel } from './Vessel';
 
 const PEDESTAL_SEGMENTS = 128;
-export const FLOOR_LEVEL = -0.565;
 const POLISH = 2.2;
 const GROVE_POLISH = 0.8;
 const BASE_TIERS = 3;

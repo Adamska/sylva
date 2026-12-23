@@ -15,6 +15,7 @@ export interface MoodLights<Tint> {
   groundColor: Tint;
   rimColor: Tint;
   exposure: number;
+  aurora: number;
 }
 
 export interface MoodPreset extends MoodLights<string> {
@@ -36,6 +37,7 @@ export const MOODS: Record<LightingMood, MoodPreset> = {
     groundColor: '#231810',
     rimColor: '#ffb873',
     exposure: 1.05,
+    aurora: 0,
   },
   studio: {
     label: 'Studio',
@@ -51,6 +53,7 @@ export const MOODS: Record<LightingMood, MoodPreset> = {
     groundColor: '#16171b',
     rimColor: '#f4f7ff',
     exposure: 1,
+    aurora: 0,
   },
   moonlit: {
     label: 'Moon',
@@ -66,6 +69,7 @@ export const MOODS: Record<LightingMood, MoodPreset> = {
     groundColor: '#07090f',
     rimColor: '#9cc0ff',
     exposure: 1.1,
+    aurora: 0.5,
   },
   abyssal: {
     label: 'Abyss',
@@ -81,6 +85,7 @@ export const MOODS: Record<LightingMood, MoodPreset> = {
     groundColor: '#03040a',
     rimColor: '#5ee6ff',
     exposure: 1.15,
+    aurora: 0.9,
   },
   dawn: {
     label: 'Dawn',
@@ -96,5 +101,22 @@ export const MOODS: Record<LightingMood, MoodPreset> = {
     groundColor: '#1f1a24',
     rimColor: '#ffd6ea',
     exposure: 1.05,
+    aurora: 0,
+  },
+  aurora: {
+    label: 'Aurora',
+    backdrop: '#050b1c',
+    halo: '#1c4263',
+    keyColor: '#f1f5ff',
+    keyIntensity: 2.3,
+    keyPosition: [-5, 5.6, 4.4],
+    backColor: '#c2e8ff',
+    backIntensity: 2.7,
+    backPosition: [3.5, 3.1, -6.5],
+    skyColor: '#27465c',
+    groundColor: '#0a1a26',
+    rimColor: '#a6ecff',
+    exposure: 1.08,
+    aurora: 1,
   },
 };

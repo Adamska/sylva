@@ -8,7 +8,7 @@ const integer = new Intl.NumberFormat('en-US');
 function Metric({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-6">
-      <dt className="text-[10px] uppercase tracking-[0.16em] text-lichen">{label}</dt>
+      <dt className="text-[10px] uppercase tracking-[0.16em] text-bone/75">{label}</dt>
       <dd className="font-mono text-[11px] tabular-nums text-bone">{children}</dd>
     </div>
   );
@@ -18,7 +18,7 @@ export function FrameReadout() {
   const stats = useBotanyStore((state) => state.stats);
 
   return (
-    <dl className="pointer-events-none hidden w-44 flex-col gap-1 md:flex">
+    <dl className="pointer-events-none sylva-over-scene hidden w-44 flex-col gap-1 md:flex">
       <Metric label="Frame rate">
         <span ref={(node) => void (frameProbeTargets.fps = node)}>—</span> fps
       </Metric>
