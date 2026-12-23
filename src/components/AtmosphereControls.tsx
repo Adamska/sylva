@@ -3,7 +3,6 @@
 import { growthProgress, playGrowth, stopGrowth } from '@/scene/lifeClock';
 import { MOODS } from '@/scene/moods';
 import { VESSELS } from '@/store/studioSlice';
-import { toggleSound } from '@/studio/soundscape';
 import { useBotanyStore } from '@/store/useBotanyStore';
 import { LIGHTING_MOODS, PARAMETER_RANGES, type NumericRange } from '@/types/botany';
 import { PaletteControls } from './PaletteControls';
@@ -82,7 +81,6 @@ export function AtmosphereControls() {
         <div className="flex gap-1.5">
           <Toggle label="Orbit" pressed={autoRotate} onToggle={toggleAutoRotate} hint="Slow camera turn (O)" />
           <Toggle label="Grove" pressed={grove} onToggle={toggleGrove} hint="Grow siblings from other seeds (G)" />
-          <Toggle label="Sound" pressed={stage.sound} onToggle={toggleSound} hint="Wind, leaves and ambience (M)" />
           <Toggle label="Present" pressed={false} onToggle={() => setPresenting(true)} hint="Hide the interface and cycle species (P)" />
         </div>
         <RangeField label="Leaf translucency" value={shading.translucency} range={SHADING_RANGE} onChange={(translucency) => setShading({ translucency })} />

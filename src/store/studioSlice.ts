@@ -29,7 +29,6 @@ export type Vessel = (typeof VESSELS)[number];
 export interface StageSettings {
   vessel: Vessel;
   daylight: number;
-  sound: boolean;
 }
 
 export type Quality = 'full' | 'lite';
@@ -84,7 +83,7 @@ export const createStudioSlice: StateCreator<BotanyState, [], [], StudioSlice> =
   wind: { strength: 0.55, speed: 1, turbulence: 1, headingDeg: 35 },
   shading: { translucency: 1, barkRelief: 1, flutter: 1, bloom: 0.6, haze: 0.6, depthOfField: 0 },
   life: { age: 1, season: 0.27 },
-  stage: { vessel: 'plinth', daylight: 0.5, sound: false },
+  stage: { vessel: 'plinth', daylight: 0.5 },
   cuts: [],
   quality: 'full',
   autoRotate: true,

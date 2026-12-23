@@ -5,7 +5,6 @@ import { LIGHTING_MOODS } from '@/types/botany';
 import { SPECIES_PRESETS } from '@/types/presets';
 import { copyShareLink, EXPORT_ACTIONS, saveToHerbarium } from './actions';
 import { REFINEMENTS } from './refinements';
-import { toggleSound } from './soundscape';
 
 export interface Command {
   id: string;
@@ -43,7 +42,6 @@ export const COMMANDS: readonly Command[] = [
   { id: 'grove', group: 'Stage', title: 'Toggle grove', shortcut: 'G', run: () => store().toggleGrove() },
   { id: 'timelapse', group: 'Stage', title: 'Grow from seed', shortcut: 'T', run: playGrowth },
   { id: 'regrow', group: 'Grow', title: 'Regrow pruned branches', shortcut: 'B', run: () => store().regrow() },
-  { id: 'sound', group: 'Stage', title: 'Toggle sound', shortcut: 'M', run: toggleSound },
   { id: 'present', group: 'Stage', title: 'Presentation mode', shortcut: 'P', run: () => store().setPresenting(!store().presenting) },
   ...LIGHTING_MOODS.map((mood) => ({ id: `mood-${mood}`, group: 'Mood', title: `${MOODS[mood].label} light`, run: () => store().setMood(mood) })),
   ...SEASONS.map(([title, season]) => ({ id: `season-${title}`, group: 'Season', title, run: () => store().setLife({ season }) })),
