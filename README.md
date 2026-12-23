@@ -57,12 +57,16 @@ One key is enough and the model names are optional. Gemini is used when its key 
 ### Shaping it
 
 - **Grammar.** The axiom and rules are multi-line, colour-coded fields. Unbalanced brackets are flagged as you type, and **Alphabet** opens a legend. Hover or focus a rule and the growth it produced lights up in the scene while the rest dims.
-- **Form.** Trunk radius, length decay, angular jitter, a bark style (furrowed, plated, smooth, papery, banded, ringed, flaky, fibrous, ribbed or jointed), one of 21 leaf shapes from needles to oak, maple, ginkgo, compound, frond and monstera leaves, and the flower or fruit drawn by `K`: 22 flowers from blossom to iris, lotus, protea and passionflower, and six fruits (berry, egg, pod, cone, spike and cluster). Leaf outlines are cut in the shader; glTF and USDZ exports carry the same outline as an alpha-masked texture on a separate `Leaves` mesh. Stems thinner than a trunk stay smooth and green, and leaves that would poke into a flower head are shortened.
-- **Life.** **Age** scrubs the plant from seed to maturity. **Season** runs from spring buds through summer to autumn colour, falling leaves and bare winter wood. Blossoms appear in spring, flowers last into late summer and fruit follows.
+- **Form.** Trunk radius, length decay, angular jitter, a bark style (furrowed, plated, smooth, papery, banded, ringed, flaky, fibrous, ribbed or jointed), one of 22 leaf shapes from needles to oak, maple, ginkgo, compound, frond, palm and monstera leaves, and the flower or fruit drawn by `K`: 22 flowers from blossom to iris, lotus, protea and passionflower, and six fruits (berry, egg, pod, cone, spike and cluster). Leaf outlines are cut in the shader; glTF and USDZ exports carry the same outline as an alpha-masked texture on a separate `Leaves` mesh. Stems thinner than a trunk stay smooth and green, and leaves that would poke into a flower head are shortened.
+- **Life.** **Age** scrubs the plant from seed to maturity, and **Grow from seed** (`T`) replays the growth as a fourteen second time-lapse while the camera pulls back; the Age slider follows the playback, and dragging it or pressing the button again stops the plant at that age. **Season** runs from spring buds through summer to autumn colour, falling leaves and bare winter wood under snow. Flowers open from closed buds, blossoms appear in spring, flowers last into late summer, and fruit follows, turning from green to its ripe colour.
 - **Palette.** Seven colour swatches, including the petals and the heart of the flower, plus bioluminescence.
-- **Wind** and **Stage.** Strength, tempo, turbulence and heading; lighting mood, leaf translucency, bark relief, bloom, haze and depth of field. **Grove** grows four siblings from other seeds to show natural variation.
+- **Form** also sets the ground the plant grows from: moss, sand, rockery, a pond or a carpet of needles. Catalogue species come with the right one.
+- **Wind** and **Stage.** Strength, tempo, turbulence and heading; lighting mood, daylight (the height and warmth of the key light), leaf translucency, bark relief, bloom, haze and depth of field, which focuses on the plant and blurs what lies behind it. **Vessel** swaps the stone plinth for a terracotta pot, a glazed bonsai tray or a glass cloche sized to the plant. **Sound** (`M`) adds synthesised wind and rustling that follow the wind sliders, crickets at night and birdsong at dawn. **Grove** grows four siblings from other seeds to show natural variation.
+- **Hands on.** Moving the pointer through the crown stirs the leaves near it like a breath, and a quick pass by the trunk brings down petals or leaves. Hold `Shift` and drag to pull a branch and let it spring back. `Alt` + click on a branch prunes it with everything it carries; `B` regrows the plant.
+- **Presentation** (`P`) hides the interface and directs the camera through four shots (the whole plant, a low pass along the trunk, the crown, a high view) while a year goes by every minute.
+- **Visitors.** Butterflies travel between open flowers by day, and fireflies drift around the plant in the Moon and Abyss moods.
 
-Every change to the species is undoable. **Link** copies a URL that carries the whole species.
+Every change to the species is undoable. **Link** copies a URL that carries the whole species; pasted into a chat or a social post, it unfurls with a drawing of that plant from `/api/preview`.
 
 ### Shortcuts
 
@@ -76,6 +80,11 @@ Every change to the species is undoable. **Link** copies a URL that carries the 
 | `S` | Save to herbarium |
 | `L` | Copy share link |
 | `O` `G` `P` | Orbit, grove, presentation mode |
+| `T` | Grow from seed |
+| `M` | Sound |
+| `B` | Regrow pruned branches |
+| `Shift` + drag | Pull a branch |
+| `Alt` + click | Prune a branch |
 | `E` | Export binary glTF |
 | `Cmd/Ctrl + Z`, `Shift + Cmd/Ctrl + Z` | Undo, redo |
 | `Esc` | Close the palette, catalogue, tray or presentation |
@@ -90,6 +99,7 @@ Presentation mode hides the interface, orbits slowly and cycles through the spec
 | glTF with detail levels | The same at three densities, named `_LOD0` to `_LOD2` for engine import |
 | USDZ | A lighter mesh with vertex colours and duplicated back faces for leaves |
 | Transparent PNG | The current view at 3000 pixels on the long edge, with the plinth and without backdrop, floor or haze |
+| Scene still | The stage exactly as shown, with light shafts, bloom and grading, at the canvas resolution |
 | Turntable video | An eight second full rotation of the live canvas |
 | Botanical plate | A 2400 by 3200 poster with a studio-lit portrait, the grammar, parameters and palette |
 
@@ -157,10 +167,12 @@ Custom and generated grammars cannot stall the browser. Expansion stops before a
 
 ### Geometry
 
-Meshes are built in a web worker and transferred to the main thread, so the interface stays responsive while a grammar grows. The whole specimen is two draw calls, plus two more in the shadow pass.
+Meshes are built in a web worker and transferred to the main thread, so the interface stays responsive while a grammar grows. The whole specimen is two draw calls, plus two in each of the two shadow passes and two in the floor reflection.
 
-- **Bark** is one indexed geometry. Consecutive segments share rings, the reference frame is parallel-transported along each limb to avoid twist, side counts fall from twelve on the trunk to five on twigs (fewer at reduced detail levels), and tips are capped. Attributes: `position`, `normal`, `uv`, `aBranchFactor` (0 at the root to 1 at flexible tips), `aBarkRoughness` and `aRule`.
-- **Foliage** is one indexed geometry of curved, folded blades, flowers built from whorls of curling petals around an optional disc, and berries. Attributes: `position`, `normal`, `uv`, `aAnchor` (attachment point), `aAxis` (the hinge axis: the blade direction, or the flower axis for petals), `aSway` (flutter weight, rising from the base of a blade to its tip), `aPhase`, `aBranchFactor`, `aShade` (canopy depth), `aRule` and `aOrgan` (leaf, petal, stamen or flower heart).
+- **Bark** is one indexed geometry. Consecutive segments share rings, the reference frame is parallel-transported along each limb to avoid twist, side counts fall from sixteen on the trunk to three on twigs (fewer at reduced detail levels), and tips are capped. Thick limbs are cut into several rings so they taper along a curve, swell into a collar where they leave their parent and carry slight lumps. Woody trunks with a bare foot flare into buttresses and send five roots into the mound. Attributes: `position`, `normal`, `uv`, `aBranchFactor` (0 at the root to 1 at flexible tips), `aBarkRoughness`, `aShade` and `aRule`.
+- **Foliage** is one indexed geometry of curved, folded blades, flowers built from whorls of cupped, curling petals around an optional disc, and berries. Petal outlines (rounded, notched, pointed, ruffled and others) are cut in the fragment shader from a per-vertex `aCut` id, like leaf outlines; exports rebuild the plant with polygonal petals instead. Attributes: `position`, `normal`, `uv`, `aAnchor` (attachment point), `aAxis` (the hinge axis: the blade direction, or the flower axis for petals), `aSway` (flutter weight, rising from the base of a blade to its tip), `aPhase`, `aBranchFactor`, `aShade` (sky visibility), `aRule` and `aOrgan` (leaf, petal, stamen or flower heart).
+
+- **Canopy occlusion.** `canopy.ts` bins leaf and flower area into a voxel grid of 20 cells on the longest axis and marches five upward rays through it. The share of sky each point still sees is stored in `aShade` on both meshes, so the inside of a crown is darker and greener than its surface, and bark under foliage carries moss.
 
 ### Shaders
 
@@ -170,22 +182,34 @@ All sources live in `src/shaders` and are imported as text.
 | --- | --- |
 | `wind.glsl` | Shared wind model. `windGust(site)` is a noise field of gust fronts and lulls that travels downwind through the canopy. `windOffset(point, flex)` keeps the trunk and scaffold limbs close to rigid and concentrates the bend, eddies and shiver on slender twigs by weighting them with flexibility cubed |
 | `bark.vert` | Applies wind and the growth reveal, which thickens limbs from the root outward |
-| `bark.frag` | Cylinder-mapped plate and grain noise, derivative bump mapping, cavity shading, warm rim light and pulsing sap veins for luminous species |
+| `bark.frag` | Bark relief and tone, derivative bump mapping, cavity shading, moss on sheltered wood, a glossy lobe, warm rim light and pulsing sap veins for luminous species. Furrowed, plated, flaky and fibrous bark read a photographic scan projected from two sides of the limb at world scale and tinted by the species palette; the other styles, and every style until its scan has loaded, use cylinder-mapped plate and grain noise |
 | `foliage.vert` | Carries each blade with its branch by evaluating the same wind function at `aAnchor`, then turns it about its anchor: a twist around its own axis, a swing on a hinge and a lean that streamlines it downwind, all driven by the local gust so flurries cross the canopy. Also handles unfurling, seasonal budding and the tumbling fall of shed leaves |
-| `foliage.frag` | Vein and margin anatomy, autumn colour, petals and fruit, wrapped diffuse light and view-dependent transmission that brightens as the camera looks through a leaf toward a light |
-| `lighting.glsl` | Shared lights, the key light's shadow map so the canopy shades its own branches, and the rule highlight |
+| `foliage.frag` | Autumn colour, petals and fruit, a paler underside, wrapped diffuse light, a waxy highlight whose strength depends on the leaf shape, velvet sheen on petals, light bounced inside the crown and view-dependent transmission that brightens as the camera looks through a leaf toward a light |
+| `leafSurface.glsl` | Vein relief by leaf family (pinnate, parallel, radial, compound) and petal streaks, as a height field that feeds the bump normal and fades out before it would alias |
+| `lighting.glsl` `shadowCoords.glsl` | Shared lights, sky and ground ambient weighted by canopy occlusion, the glossy lobe, and separate shadow maps for the key and back lights so the canopy shades its own branches from both |
 | `depth.frag` | Shadow pass companion so shadows sway and shed with the plant |
 | `motes.*` `mist.*` | Dust that catches the back light, luminous spores for glowing species, and ground haze |
-| `backdrop.*` `resolve.frag` | Screen-space backdrop, and tone mapping for off-screen captures |
+| `drift.*` | Petals in bloom and leaves in autumn that fall from the crown and settle on the plinth, in proportion to how much foliage the plant carries. Half of them rest for minutes, so litter builds up |
+| `terrain.*` | The mound the plant grows from: moss, loam and pebbles, sand, rockery, needle litter, or a banked pond with ripples and a sky reflection, and snow in winter |
+| `petalMask.glsl` | Petal outlines, the counterpart of `leafMask.glsl` |
+| `glass.*` | The cloche: fresnel reflection of the sky and glints from both lights |
+| `butterfly.*` `firefly.*` | Wings with a drawn pattern, and blinking points of light |
+| `grade.frag` | Split toning toward the sky colour in shadows and the key light in highlights, with a gentle contrast curve |
+| `mirror.*` | Blurred planar reflection on the floor, sharper at grazing angles |
+| `shafts.frag` `shaftBlend.frag` | Light shafts: a quarter-resolution march through the back light's shadow map, added in the post-processing pass |
+| `backdrop.*` `resolve.frag` | Backdrop with a misty horizon and two distant treelines fixed in world space, and tone mapping for off-screen captures |
 
-Light directions and colours come from the selected mood in `src/scene/moods.ts`, which also drives the Three.js lights on the plinth so both agree.
+Light directions and colours come from the selected mood in `src/scene/moods.ts`, which also drives the Three.js lights on the plinth and the environment the stone and brass reflect, so all three agree. Moving the pointer across the plant rustles the leaves near the cursor and nudges the twigs by a few hundredths of a unit, through a spring damped enough not to bounce; orbiting the camera does not count as a pass.
 
 ### Frame discipline
 
-- No React state is set inside `useFrame`. Uniforms are written from `useBotanyStore.getState()`, geometry is swapped on mesh references, and the frame-rate readout updates DOM text directly.
+- No React state is set per frame inside `useFrame`; the one exception is the pixel ratio, which `AdaptiveResolution` changes at most once every few seconds. Lights, backdrop and every material read one blended mood (`liveMood.ts`), which is what makes a change of mood or daylight a half-second crossfade. Uniforms are written from `useBotanyStore.getState()`, geometry is swapped on mesh references, and the frame-rate readout updates DOM text directly.
 - Sylva's frame callbacks allocate nothing; scratch vectors live at module scope or in the shared uniform objects.
 - Geometries are disposed on every rebuild and materials on unmount. Live WebGL buffer, texture, program, vertex array, framebuffer and renderbuffer counts were checked to be unchanged after 60 parameter edits, seven species switches, 24 rendered thumbnails, three grove cycles and repeated captures.
-- Measured in Chrome on an Apple M1 Max with vsync disabled, on a 2520 by 1575 canvas with self shadowing, 4x MSAA, bloom and atmosphere: 336 to 393 fps across the five presets and 337 fps with the grove enabled. Mesh builds take between 1 and 60 ms.
+- The shadow maps and the floor reflection are rendered before the multisampled scene pass begins, and that pass is cleared once, so it is never interrupted and stored half way; on tile-based GPUs an interrupted multisampled pass is written out and read back in full. The light shafts only march the part of each ray that crosses the beam.
+- Measured in headless Chrome on an Apple M1 Max with vsync disabled, on a 2520 by 1575 canvas with 4x MSAA and every stage effect, as alternating pairs in one session: 4.4 ms per frame for a 107,000 triangle oak, against 5.3 ms with the previous pass order and procedural bark. An empty canvas costs 2.1 ms in the same setup, and the machine was busy, so only the pairs are comparable. Mesh builds take between 1 and 60 ms.
+- The canvas renders at up to 1.75 times the CSS resolution and steps down by 0.25 when the frame rate stays under 48 fps for five seconds, then tries the higher resolution again after a pause that doubles each time the attempt fails.
+- Phones and tablets, and desktops that stay slow at the lowest resolution, drop to a lighter tier: no floor reflection, no light shafts, smaller shadow maps and 2x MSAA. On touch devices the view also leans a few degrees with the device.
 - Depth of field turns multisampling off while it is active, because the two do not combine in the post-processing chain.
 
 ## Grammar API
@@ -205,15 +229,19 @@ Light directions and colours come from the selected mood in `src/scene/moods.ts`
 ## Project layout
 
 ```text
+public/textures/bark/  Bark scans, one packed JPEG per cracked bark style
 src/
-  app/                 Next.js App Router shell and the /api/grammar route
+  app/                 Next.js App Router shell, the /api/grammar route and the /api/preview link image
   capture/             Off-screen snapshots, portraits, thumbnails, stills, video and plate
   components/          Inspector, rule editor, evolve tray, prompt bar, command palette
   engine/
     lsystem.ts         Grammar expansion with symbol budget and rule provenance
     turtle.ts          3D turtle interpretation into a skeleton
     limbMetrics.ts     Pipe-model radii, flexibility and path lengths
-    barkBuilder.ts     Batched bark mesh
+    barkBuilder.ts     Batched bark mesh, with barkWriter.ts for rings and rootBuilder.ts for roots
+    pruning.ts         Removal of a cut branch and what it carries
+    stage.ts           Stage envelope and mound profile shared with the scene
+    sketch.ts          Flat drawing of a species for the link preview
     leafBuilder.ts     Leaf placement and foliage budgets
     organBuilder.ts    Flower construction from flowerProfiles.ts and exoticFlowers.ts
     fruitBuilder.ts    Berries, cones, pods, spikes and clusters
@@ -234,13 +262,17 @@ src/
   scene/               Canvas, specimen, grove, camera rig, atmosphere, stage and materials
   shaders/             GLSL sources
   store/               Zustand slices for the species, the studio and the herbarium
-  studio/              Actions, commands, refinements, shortcuts and share links
+  studio/              Actions, commands, refinements, shortcuts, share links and the soundscape
   types/               Zod schemas, types and species presets
 ```
 
 ## Stack
 
 Next.js 16 with the App Router and React 19, TypeScript in strict mode, Three.js through React Three Fiber, Drei and the post-processing bindings, `three-stdlib` for glTF export, Tailwind CSS 4, Zustand, Zod, and the Vercel AI SDK with the Google and OpenAI providers. The canvas is loaded client-side only.
+
+## Credits
+
+The bark scans in `public/textures/bark` are derived from CC0 textures published by [Poly Haven](https://polyhaven.com): `jolcham_oak_bark_01` (furrowed), `pine_bark` (plated), `bark_platanus` (flaky) and `metasequoia_bark` (fibrous). Each file packs the scan's luminance in red and its height in green, both with the low frequencies removed.
 
 ## License
 
