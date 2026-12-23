@@ -2,20 +2,23 @@ import type { LightingMood } from '@/types/botany';
 
 type Position = readonly [number, number, number];
 
-export interface MoodPreset {
-  label: string;
-  backdrop: string;
-  halo: string;
-  keyColor: string;
+export interface MoodLights<Tint> {
+  backdrop: Tint;
+  halo: Tint;
+  keyColor: Tint;
   keyIntensity: number;
   keyPosition: Position;
-  backColor: string;
+  backColor: Tint;
   backIntensity: number;
   backPosition: Position;
-  skyColor: string;
-  groundColor: string;
-  rimColor: string;
+  skyColor: Tint;
+  groundColor: Tint;
+  rimColor: Tint;
   exposure: number;
+}
+
+export interface MoodPreset extends MoodLights<string> {
+  label: string;
 }
 
 export const MOODS: Record<LightingMood, MoodPreset> = {

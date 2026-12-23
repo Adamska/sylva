@@ -1,6 +1,9 @@
 'use client';
 
+import { growthProgress, playGrowth, stopGrowth } from '@/scene/lifeClock';
 import { MOODS } from '@/scene/moods';
+import { VESSELS } from '@/store/studioSlice';
+import { toggleSound } from '@/studio/soundscape';
 import { useBotanyStore } from '@/store/useBotanyStore';
 import { LIGHTING_MOODS, PARAMETER_RANGES, type NumericRange } from '@/types/botany';
 import { PaletteControls } from './PaletteControls';
@@ -19,12 +22,16 @@ const WIND_RANGES = {
 const SHADING_RANGE = { min: 0, max: 2.5, step: 0.01 } as const satisfies NumericRange;
 const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'] as const;
 
+const vesselOptions = VESSELS.map((vessel) => ({ value: vessel, label: vessel[0].toUpperCase() + vessel.slice(1) }));
 const moodOptions = LIGHTING_MOODS.map((mood) => ({ value: mood, label: MOODS[mood].label }));
 
 export function AtmosphereControls() {
   const wind = useBotanyStore((state) => state.wind);
   const shading = useBotanyStore((state) => state.shading);
   const life = useBotanyStore((state) => state.life);
+  const growing = useBotanyStore((state) => state.growing);
+  const stage = useBotanyStore((state) => state.stage);
+  const setStage = useBotanyStore((state) => state.setStage);
   const mood = useBotanyStore((state) => state.species.mood);
   const glow = useBotanyStore((state) => state.species.palette.glow);
   const autoRotate = useBotanyStore((state) => state.autoRotate);
@@ -41,7 +48,17 @@ export function AtmosphereControls() {
   return (
     <>
       <Section title="Life">
-        <RangeField label="Age" value={life.age} range={UNIT} onChange={(age) => setLife({ age })} />
+        <RangeField
+          label={growing ? 'Age · growing' : 'Age'}
+          value={life.age}
+          range={UNIT}
+          live={growing ? growthProgress : undefined}
+          onChange={(age) => {
+            stopGrowth();
+            setLife({ age });
+          }}
+        />
+        <Toggle label="Grow from seed" pressed={growing} onToggle={growing ? stopGrowth : playGrowth} hint="Replay the growth as a time-lapse (T)" />
         <RangeField label={`Season · ${SEASONS[Math.min(3, Math.floor(life.season * 4))]}`} value={life.season} range={UNIT} onChange={(season) => setLife({ season })} />
       </Section>
 
@@ -60,9 +77,12 @@ export function AtmosphereControls() {
 
       <Section title="Stage">
         <Segmented label="Mood" value={mood} options={moodOptions} onChange={setMood} />
+        <RangeField label="Daylight" value={stage.daylight} range={UNIT} onChange={(daylight) => setStage({ daylight })} />
+        <Segmented label="Vessel" value={stage.vessel} options={vesselOptions} onChange={(vessel) => setStage({ vessel })} />
         <div className="flex gap-1.5">
           <Toggle label="Orbit" pressed={autoRotate} onToggle={toggleAutoRotate} hint="Slow camera turn (O)" />
           <Toggle label="Grove" pressed={grove} onToggle={toggleGrove} hint="Grow siblings from other seeds (G)" />
+          <Toggle label="Sound" pressed={stage.sound} onToggle={toggleSound} hint="Wind, leaves and ambience (M)" />
           <Toggle label="Present" pressed={false} onToggle={() => setPresenting(true)} hint="Hide the interface and cycle species (P)" />
         </div>
         <RangeField label="Leaf translucency" value={shading.translucency} range={SHADING_RANGE} onChange={(translucency) => setShading({ translucency })} />

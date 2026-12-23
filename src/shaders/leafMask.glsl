@@ -33,15 +33,16 @@ float fanOutline(vec2 q) {
   return max(min(rim - radius, (0.85 - abs(angle)) * radius), petiole(q, 0.14));
 }
 
-float pinnae(vec2 q, float h, float pairs, float slim, float lean, float taper) {
+float pinnae(vec2 q, float h, float pairs, float slim, float lean, float taper, float point) {
   float across = abs(q.x) / h;
   float span = mix(0.8, 0.94, taper);
-  float station = (q.y - 0.06) / span * pairs;
+  float station = (q.y - 0.06) / span * pairs - across * lean;
   float within = step(0.0, station) * step(station, pairs);
-  float reach = mix(1.0, pow(sin(MASK_PI * pow(clamp(q.y, 0.0, 1.0), 0.55)), 0.7), taper);
-  float cell = fract(station) - 0.5 - (across - 0.45) * lean;
-  vec2 leaflet = vec2((across - 0.5 * reach) / (0.5 * reach), cell / slim);
-  float pair = within > 0.5 ? 1.0 - length(leaflet) : -1.0;
+  float reach = mix(1.0, pow(sin(MASK_PI * pow(clamp(q.y - across * lean * span / pairs, 0.0, 1.0), 0.55)), 0.7), taper);
+  float along = clamp(across / max(reach, 0.05), 0.0, 1.0);
+  float lens = pow(sin(MASK_PI * pow(along, 0.45)), 0.9);
+  float girth = mix(sqrt(max(0.0, 1.0 - (2.0 * along - 1.0) * (2.0 * along - 1.0))), lens, point);
+  float pair = within > 0.5 && across < reach ? girth - abs(fract(station) - 0.5) / slim : -1.0;
   vec2 tip = vec2(q.x / (h * 0.42 * reach + 0.02), (q.y - 0.9) / 0.1);
   float terminal = taper < 0.9 ? 1.0 - length(tip) : -1.0;
   return max(max(pair, terminal) * h * 0.3, min(0.012 - abs(q.x), 0.92 - q.y));
@@ -57,8 +58,8 @@ float bladeOutline(vec2 q, float h, float style) {
   if (style < 8.5) return heartOutline(q, h);
   if (style < 9.5) return starOutline(q, h, 6.4, 0.5, 0.95);
   if (style < 10.5) return fanOutline(q);
-  if (style < 11.5) return pinnae(q, h, 5.0, 0.3, 0.3, 0.35);
-  if (style < 12.5) return pinnae(q, h, 16.0, 0.46, 0.5, 1.0);
+  if (style < 11.5) return pinnae(q, h, 5.0, 0.3, 0.3, 0.35, 0.0);
+  if (style < 12.5) return pinnae(q, h, 22.0, 0.42, 1.4, 1.0, 0.7);
   if (style < 13.5) return h * 0.97 * pow(sin(MASK_PI * pow(t, 0.62)), 0.8) * (1.0 - 0.1 * fract(t * 17.0)) - side;
   if (style < 16.5) {
     float across = side / h;
@@ -67,7 +68,7 @@ float bladeOutline(vec2 q, float h, float style) {
     float heart = heartOutline(q, h);
     return t > 0.14 && t < 0.86 ? min(heart, -slit * h * 0.8) : heart;
   }
-  if (style < 17.5) return pinnae(q, h, 8.0, 0.34, 0.2, 0.8);
+  if (style < 17.5) return pinnae(q, h, 8.0, 0.34, 0.2, 0.8, 0.0);
   if (style < 18.5) return h * 0.92 * pow(sin(MASK_PI * pow(t, 0.8)), 0.55) * (0.58 + 0.42 * pow(abs(cos(MASK_PI * 4.0 * t)), 2.6)) - side;
   if (style < 19.5) {
     vec2 hub = vec2(0.0, 0.56);
@@ -75,6 +76,7 @@ float bladeOutline(vec2 q, float h, float style) {
     leaflets = max(leaflets, 0.25 - length(vec2(side, q.y) - hub - vec2(0.2, -0.08)));
     return max(leaflets, petiole(q, 0.56));
   }
+  if (style > 20.5) return pinnae(q, h, 32.0, 0.4, 6.0, 0.55, 1.0);
   vec2 centre = vec2(q.x, q.y - 0.5);
   float notch = atan(side, 0.5 - q.y) - 0.13;
   return min(0.5 - length(centre), q.y < 0.5 ? notch * length(centre) : 1.0);

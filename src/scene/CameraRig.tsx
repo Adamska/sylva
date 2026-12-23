@@ -5,17 +5,28 @@ import { useEffect, useRef } from 'react';
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
 import type { OrbitControls } from 'three-stdlib';
 import { useBotanyStore } from '@/store/useBotanyStore';
-import { fitScale } from './BotanicalSpecimen';
+import { fitScale } from '@/engine/stage';
 import { GROVE_REACH } from './Grove';
+import { currentTilt } from './gyroParallax';
+import { growthProgress } from './lifeClock';
 import { studio } from './studioBridge';
 
-const INSPECTOR_BREAKPOINT = 1024;
-const INSPECTOR_SHIFT = 156;
+export const INSPECTOR_BREAKPOINT = 1024;
+export const INSPECTOR_SHIFT = 156;
 const BASE_FOV = 30;
 const MAX_FOV = 58;
 const HORIZONTAL_HALF_TANGENT = Math.tan(MathUtils.degToRad(BASE_FOV / 2)) * 1.25;
 const REFRAME_THRESHOLD = 0.12;
-const PLINTH_DEPTH = 0.9;
+const PLINTH_DEPTH = 1.3;
+const FLOOR_SHARE = 0.2;
+const SHOT_SECONDS = 10;
+const TILT_SWING = 0.16;
+const SHOTS = [
+  { zoom: 1, lift: 1, polar: 1.32 },
+  { zoom: 0.44, lift: 0.4, polar: 1.5 },
+  { zoom: 0.5, lift: 1.45, polar: 1.12 },
+  { zoom: 0.85, lift: 1.1, polar: 0.86 },
+] as const;
 const offset = new Vector3();
 
 export function CameraRig() {
@@ -28,7 +39,7 @@ export function CameraRig() {
   const grove = useBotanyStore((state) => state.grove);
   const growthCycle = useBotanyStore((state) => state.growthCycle);
   const presenting = useBotanyStore((state) => state.presenting);
-  const goal = useRef({ distance: 0, height: 2, framed: 0, cycle: -1, active: false });
+  const goal = useRef({ distance: 0, height: 2, framed: 0, cycle: -1, active: false, directed: 0, tiltX: 0, tiltY: 0 });
 
   useEffect(() => {
     Object.assign(studio, { gl, scene, camera, controls });
@@ -63,7 +74,7 @@ export function CameraRig() {
     const distance = Math.max(halfHeight / halfTangent, halfWidth / (halfTangent * usableAspect)) * 1.12 + halfWidth * 0.4;
     const current = goal.current;
     const moved = Math.abs(distance - current.framed) / Math.max(1, current.framed) > REFRAME_THRESHOLD;
-    current.height = (stats.height * scale) / 2;
+    current.height = (stats.height * scale) / 2 - FLOOR_SHARE;
     if (moved || current.cycle !== growthCycle) {
       Object.assign(current, { distance, framed: distance, cycle: growthCycle, active: true });
     }
@@ -72,8 +83,19 @@ export function CameraRig() {
   useFrame((_, delta) => {
     if (!controls) return;
     const current = goal.current;
-    const ease = Math.min(1, delta * 2.4);
-    controls.target.y += (current.height - controls.target.y) * ease;
+    const growth = growthProgress();
+    const staged = growth !== null || useBotanyStore.getState().presenting;
+    const shot = growth !== null ? { zoom: 0.42 + 0.58 * growth, lift: 0.3 + 0.7 * growth, polar: 1.46 - 0.14 * growth } : SHOTS[Math.floor(current.directed / SHOT_SECONDS) % SHOTS.length];
+    const ease = Math.min(1, delta * (staged ? 0.9 : 2.4));
+    if (staged && current.framed > 0) {
+      current.distance = current.framed * shot.zoom;
+      current.active = true;
+      controls.setPolarAngle(controls.getPolarAngle() + (shot.polar - controls.getPolarAngle()) * ease);
+    } else if (current.directed > 0) {
+      Object.assign(current, { distance: current.framed, active: true });
+    }
+    current.directed = staged ? current.directed + delta : 0;
+    controls.target.y += (current.height * (staged ? shot.lift : 1) - controls.target.y) * ease;
 
     if (current.active) {
       offset.copy(camera.position).sub(controls.target);
@@ -81,6 +103,13 @@ export function CameraRig() {
       const next = radius + (current.distance - radius) * ease;
       camera.position.copy(controls.target).addScaledVector(offset, next / radius);
       if (Math.abs(current.distance - next) < 0.01) current.active = false;
+    }
+
+    const tilt = currentTilt();
+    if (tilt.x !== current.tiltX || tilt.y !== current.tiltY) {
+      controls.setAzimuthalAngle(controls.getAzimuthalAngle() + (tilt.x - current.tiltX) * TILT_SWING);
+      controls.setPolarAngle(controls.getPolarAngle() - (tilt.y - current.tiltY) * TILT_SWING * 0.5);
+      Object.assign(current, { tiltX: tilt.x, tiltY: tilt.y });
     }
 
     const turntable = studio.turntable;

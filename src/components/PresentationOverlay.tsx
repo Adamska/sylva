@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { useBotanyStore } from '@/store/useBotanyStore';
 import { SPECIES_PRESETS } from '@/types/presets';
 
-const DWELL_MS = 14_000;
+const DWELL_MS = 40_000;
 
 export function PresentationOverlay() {
   const name = useBotanyStore((state) => state.species.name);

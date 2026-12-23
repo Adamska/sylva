@@ -1,25 +1,22 @@
 'use client';
 
-import { useFrame } from '@react-three/fiber';
+import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { useDeferredValue, useEffect, useMemo, useRef } from 'react';
 import type { Group, Mesh } from 'three';
 import { requestBuild } from '@/engine/buildClient';
 import { toGeometry } from '@/engine/geometry';
-import type { SpecimenStats } from '@/engine/meshBuilder';
+import { fitScale } from '@/engine/stage';
 import { useBotanyStore } from '@/store/useBotanyStore';
 import { Grove } from './Grove';
-import { MOODS } from './moods';
-import { applyForm, applyMood, applyPalette, createSpecimenMaterials, organScale } from './specimenMaterials';
+import { currentLife } from './lifeClock';
+import { liveMood } from './liveMood';
+import { createPointerWind } from './pointerWind';
+import { applyForm, applyMood, applyPalette, applySeason, createSpecimenMaterials, easeScan } from './specimenMaterials';
 import { studio, type DisplayedSpecimen } from './studioBridge';
 
-export const STAGE_ENVELOPE = { height: 4.6, spread: 2.7 } as const;
 const GROW_SECONDS = 2.2;
 const RETRACT_SECONDS = 0.55;
 const DEG_TO_RAD = Math.PI / 180;
-
-export function fitScale(stats: Pick<SpecimenStats, 'height' | 'spread'>): number {
-  return Math.min(1, STAGE_ENVELOPE.height / stats.height, STAGE_ENVELOPE.spread / stats.spread);
-}
 
 function release(specimen: DisplayedSpecimen | null): void {
   specimen?.bark.dispose();
@@ -31,10 +28,11 @@ export function BotanicalSpecimen() {
   const form = useDeferredValue(useBotanyStore((state) => state.species.form));
   const seed = useBotanyStore((state) => state.species.seed);
   const palette = useBotanyStore((state) => state.species.palette);
-  const mood = useBotanyStore((state) => state.species.mood);
   const growthCycle = useBotanyStore((state) => state.growthCycle);
+  const cuts = useBotanyStore((state) => state.cuts);
 
   const materials = useMemo(createSpecimenMaterials, []);
+  const pointerWind = useMemo(createPointerWind, []);
   const group = useRef<Group>(null);
   const barkMesh = useRef<Mesh>(null);
   const foliageMesh = useRef<Mesh>(null);
@@ -45,17 +43,18 @@ export function BotanicalSpecimen() {
   useEffect(
     () => () => {
       materials.dispose();
+      pointerWind.dispose();
       release(shown.current);
       release(staged.current);
       shown.current = staged.current = studio.specimen = null;
     },
-    [materials],
+    [materials, pointerWind],
   );
 
   useEffect(() => {
     let stale = false;
     motion.current.awaiting = true;
-    void requestBuild({ grammar, form, seed }).then((data) => {
+    void requestBuild({ grammar, form, seed, cuts }).then((data) => {
       if (stale) return;
       release(staged.current);
       staged.current = { bark: toGeometry(data.bark), foliage: toGeometry(data.foliage), stats: data.stats, trunkRadius: form.trunkRadius, form };
@@ -65,19 +64,29 @@ export function BotanicalSpecimen() {
     return () => {
       stale = true;
     };
-  }, [grammar, form, seed]);
+  }, [grammar, form, seed, cuts]);
 
   useEffect(() => {
     if (shown.current) motion.current.retracting = true;
+    useBotanyStore.getState().regrow();
   }, [growthCycle]);
 
   useEffect(() => {
     if (!motion.current.retracting) applyPalette(materials.uniforms, palette);
   }, [materials, palette]);
-  useEffect(() => applyMood(materials.uniforms, MOODS[mood]), [materials, mood]);
+
+  const prune = (event: ThreeEvent<MouseEvent>) => {
+    if (!event.altKey || !group.current) return;
+    event.stopPropagation();
+    const spot = group.current.worldToLocal(event.point.clone());
+    const store = useBotanyStore.getState();
+    store.prune(spot.x, spot.y, spot.z);
+    store.announce('Branch pruned · press B to regrow');
+  };
 
   useFrame((state, delta) => {
-    const { wind, shading, life, highlightRule, species } = useBotanyStore.getState();
+    const { wind, shading, highlightRule, species } = useBotanyStore.getState();
+    const life = currentLife();
     const { uniforms } = materials;
     const current = motion.current;
     const step = Math.min(delta, 0.1);
@@ -104,6 +113,8 @@ export function BotanicalSpecimen() {
       applyForm(uniforms, next.form);
     }
 
+    applyMood(uniforms, liveMood);
+    pointerWind.update(state, uniforms, step);
     current.windClock += step * wind.speed;
     uniforms.uTime.value = state.clock.elapsedTime;
     uniforms.uWindTime.value = current.windClock;
@@ -114,8 +125,8 @@ export function BotanicalSpecimen() {
     uniforms.uTranslucency.value = shading.translucency;
     uniforms.uBarkRelief.value = shading.barkRelief;
     uniforms.uGrowth.value = (1 - (1 - current.growth) ** 3) * life.age;
-    uniforms.uSeason.value = life.season;
-    uniforms.uOrganScale.value = organScale(species.form.organShape, life.season);
+    applySeason(uniforms, species.form, life.season);
+    easeScan(uniforms, step);
     uniforms.uHighlightRule.value = highlightRule ?? uniforms.uHighlightRule.value;
     uniforms.uHighlight.value += ((highlightRule === null ? 0 : 1) - uniforms.uHighlight.value) * Math.min(1, step * 10);
   });
@@ -124,7 +135,7 @@ export function BotanicalSpecimen() {
     <>
       <Grove materials={materials} />
       <group ref={group}>
-        <mesh ref={barkMesh} material={materials.bark} customDepthMaterial={materials.barkDepth} castShadow receiveShadow frustumCulled={false} dispose={null} />
+        <mesh ref={barkMesh} onClick={prune} material={materials.bark} customDepthMaterial={materials.barkDepth} castShadow receiveShadow frustumCulled={false} dispose={null} />
         <mesh ref={foliageMesh} material={materials.foliage} customDepthMaterial={materials.foliageDepth} castShadow receiveShadow frustumCulled={false} dispose={null} />
       </group>
     </>

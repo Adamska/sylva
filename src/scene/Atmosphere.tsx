@@ -9,7 +9,7 @@ import mistVertex from '@/shaders/mist.vert';
 import motesFragment from '@/shaders/motes.frag';
 import motesVertex from '@/shaders/motes.vert';
 import { useBotanyStore } from '@/store/useBotanyStore';
-import { MOODS } from './moods';
+import { liveMood } from './liveMood';
 
 const MOTE_COUNT = 360;
 const MOTE_RADIUS = 5.2;
@@ -32,7 +32,6 @@ function createMoteGeometry(): BufferGeometry {
 }
 
 export function Atmosphere() {
-  const moodId = useBotanyStore((state) => state.species.mood);
   const palette = useBotanyStore((state) => state.species.palette);
   const pixelRatio = useThree((state) => state.viewport.dpr);
   const height = useThree((state) => state.size.height);
@@ -68,15 +67,11 @@ export function Atmosphere() {
   useEffect(() => () => Object.values(assets).forEach((asset) => asset.dispose()), [assets]);
 
   useEffect(() => {
-    const mood = MOODS[moodId];
     const motes = assets.motes.uniforms;
-    motes.uBackDirection.value.set(...mood.backPosition).normalize();
-    motes.uDustColor.value.set(mood.backColor).multiplyScalar(mood.backIntensity);
     motes.uSporeColor.value.set(palette.leafBright).lerp(new Color(palette.subsurface), 0.3);
     motes.uGlow.value = palette.glow;
     motes.uRise.value = 0.04 + palette.glow * 0.22;
-    assets.mist.uniforms.uMistColor.value.set(mood.halo).lerp(new Color(mood.backColor), 0.35);
-  }, [assets, moodId, palette]);
+  }, [assets, palette]);
 
   useEffect(() => {
     assets.motes.uniforms.uScale.value = height * pixelRatio * 0.03;
@@ -84,6 +79,9 @@ export function Atmosphere() {
 
   useFrame((state) => {
     const { haze } = useBotanyStore.getState().shading;
+    assets.motes.uniforms.uBackDirection.value.set(...liveMood.backPosition).normalize();
+    assets.motes.uniforms.uDustColor.value.copy(liveMood.backColor).multiplyScalar(liveMood.backIntensity);
+    assets.mist.uniforms.uMistColor.value.copy(liveMood.halo).lerp(liveMood.backColor, 0.35);
     assets.motes.uniforms.uTime.value = state.clock.elapsedTime;
     assets.motes.uniforms.uHaze.value = haze;
     assets.mist.uniforms.uTime.value = state.clock.elapsedTime;

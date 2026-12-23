@@ -2,7 +2,7 @@
 
 import { useBotanyStore } from '@/store/useBotanyStore';
 import { copyShareLink } from '@/studio/actions';
-import { BARK_STYLES, LEAF_SHAPES, ORGAN_SHAPES, PARAMETER_RANGES } from '@/types/botany';
+import { BARK_STYLES, GROUNDS, LEAF_SHAPES, ORGAN_SHAPES, PARAMETER_RANGES } from '@/types/botany';
 import { AtmosphereControls } from './AtmosphereControls';
 import { ExportMenu } from './ExportMenu';
 import { HerbariumShelf } from './HerbariumShelf';
@@ -16,6 +16,7 @@ const SHAPE_LABELS: Partial<Record<string, string>> = { lanceolate: 'Lance', tri
 const leafOptions = titled(LEAF_SHAPES);
 const organOptions = titled(ORGAN_SHAPES);
 const barkOptions = titled(BARK_STYLES);
+const groundOptions = titled(GROUNDS);
 
 const quietAction = 'text-[10px] uppercase tracking-[0.14em] text-bone/75 transition-colors hover:text-brass disabled:text-bone/25';
 const footerAction =
@@ -70,6 +71,7 @@ export function GrammarControls({ onEvolve }: { onEvolve: () => void }) {
           <RangeField label="Length decay" value={form.lengthDecay} range={PARAMETER_RANGES.lengthDecay} onChange={(lengthDecay) => setForm({ lengthDecay })} />
           <RangeField label="Angular jitter" value={form.angleJitter} range={PARAMETER_RANGES.angleJitter} onChange={(angleJitter) => setForm({ angleJitter })} />
           <Segmented label="Bark" value={form.barkStyle} options={barkOptions} columns={5} onChange={(barkStyle) => setForm({ barkStyle })} />
+          <Segmented label="Ground" value={form.ground} options={groundOptions} onChange={(ground) => setForm({ ground })} />
           <Segmented label="Leaf shape" value={form.leafShape} options={leafOptions} columns={4} onChange={(leafShape) => setForm({ leafShape })} />
           <RangeField label="Leaf size" value={form.leafSize} range={PARAMETER_RANGES.leafSize} onChange={(leafSize) => setForm({ leafSize })} />
           <Segmented label="Flower or fruit (K)" value={form.organShape} options={organOptions} columns={5} onChange={(organShape) => setForm({ organShape })} />

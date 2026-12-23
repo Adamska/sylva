@@ -5,7 +5,8 @@ import type { BufferGeometry } from 'three';
 import { requestBuild } from '@/engine/buildClient';
 import { toGeometry } from '@/engine/geometry';
 import { useBotanyStore } from '@/store/useBotanyStore';
-import { fitScale } from './BotanicalSpecimen';
+import { fitScale } from '@/engine/stage';
+import { FLOOR_LEVEL } from './Pedestal';
 import type { SpecimenMaterials } from './specimenMaterials';
 
 interface Sibling {
@@ -15,7 +16,6 @@ interface Sibling {
 }
 
 export const GROVE_REACH = 6.2;
-const FLOOR_LEVEL = -0.565;
 const SIBLING_DETAIL = 0.6;
 const PLOTS = [
   { angleDeg: 100, radius: 4.8, seedOffset: 7919, size: 0.86 },

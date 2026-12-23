@@ -23,6 +23,17 @@ export interface LifeSettings {
   season: number;
 }
 
+export const VESSELS = ['plinth', 'pot', 'tray', 'cloche'] as const;
+export type Vessel = (typeof VESSELS)[number];
+
+export interface StageSettings {
+  vessel: Vessel;
+  daylight: number;
+  sound: boolean;
+}
+
+export type Quality = 'full' | 'lite';
+
 export interface Activity {
   label: string;
   progress: number | null;
@@ -32,9 +43,13 @@ export interface StudioSlice {
   wind: WindSettings;
   shading: ShadingSettings;
   life: LifeSettings;
+  stage: StageSettings;
+  cuts: readonly number[];
+  quality: Quality;
   autoRotate: boolean;
   grove: boolean;
   presenting: boolean;
+  growing: boolean;
   evolving: boolean;
   paletteOpen: boolean;
   catalogOpen: boolean;
@@ -45,9 +60,14 @@ export interface StudioSlice {
   setWind: (patch: Partial<WindSettings>) => void;
   setShading: (patch: Partial<ShadingSettings>) => void;
   setLife: (patch: Partial<LifeSettings>) => void;
+  setStage: (patch: Partial<StageSettings>) => void;
+  prune: (x: number, y: number, z: number) => void;
+  regrow: () => void;
+  setQuality: (quality: Quality) => void;
   toggleAutoRotate: () => void;
   toggleGrove: () => void;
   setPresenting: (presenting: boolean) => void;
+  setGrowing: (growing: boolean) => void;
   setEvolving: (evolving: boolean) => void;
   setPaletteOpen: (paletteOpen: boolean) => void;
   setCatalogOpen: (catalogOpen: boolean) => void;
@@ -64,9 +84,13 @@ export const createStudioSlice: StateCreator<BotanyState, [], [], StudioSlice> =
   wind: { strength: 0.55, speed: 1, turbulence: 1, headingDeg: 35 },
   shading: { translucency: 1, barkRelief: 1, flutter: 1, bloom: 0.6, haze: 0.6, depthOfField: 0 },
   life: { age: 1, season: 0.27 },
+  stage: { vessel: 'plinth', daylight: 0.5, sound: false },
+  cuts: [],
+  quality: 'full',
   autoRotate: true,
   grove: false,
   presenting: false,
+  growing: false,
   evolving: false,
   paletteOpen: false,
   catalogOpen: false,
@@ -78,9 +102,14 @@ export const createStudioSlice: StateCreator<BotanyState, [], [], StudioSlice> =
   setWind: (patch) => set((state) => ({ wind: { ...state.wind, ...patch } })),
   setShading: (patch) => set((state) => ({ shading: { ...state.shading, ...patch } })),
   setLife: (patch) => set((state) => ({ life: { ...state.life, ...patch } })),
+  setStage: (patch) => set((state) => ({ stage: { ...state.stage, ...patch } })),
+  prune: (x, y, z) => set((state) => ({ cuts: [...state.cuts, x, y, z] })),
+  regrow: () => set((state) => (state.cuts.length ? { cuts: [] } : state)),
+  setQuality: (quality) => set({ quality }),
   toggleAutoRotate: () => set((state) => ({ autoRotate: !state.autoRotate })),
   toggleGrove: () => set((state) => ({ grove: !state.grove })),
   setPresenting: (presenting) => set({ presenting, evolving: false, paletteOpen: false, catalogOpen: false }),
+  setGrowing: (growing) => set({ growing }),
   setEvolving: (evolving) => set({ evolving }),
   setPaletteOpen: (paletteOpen) => set({ paletteOpen }),
   setCatalogOpen: (catalogOpen) => set({ catalogOpen }),

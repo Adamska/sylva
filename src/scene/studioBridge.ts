@@ -23,8 +23,9 @@ interface StudioBridge {
   controls: OrbitControls | null;
   specimen: DisplayedSpecimen | null;
   turntable: Turntable | null;
+  shake: number;
 }
 
-export const studio: StudioBridge = { gl: null, scene: null, camera: null, controls: null, specimen: null, turntable: null };
+export const studio: StudioBridge = { gl: null, scene: null, camera: null, controls: null, specimen: null, turntable: null, shake: 0 };
 
 export const AMBIENCE_GROUP = 'sylva-ambience';

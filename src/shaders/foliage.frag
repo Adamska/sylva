@@ -8,6 +8,8 @@ uniform float uGlow;
 uniform float uTime;
 uniform float uSeason;
 uniform float uOrganStyle;
+uniform float uRipeness;
+uniform float uSnow;
 
 varying vec3 vWorldPosition;
 varying vec3 vWorldNormal;
@@ -16,10 +18,14 @@ varying float vShade;
 varying float vPhase;
 varying float vRule;
 varying float vOrgan;
+varying float vCut;
+varying float vNest;
+varying float vInward;
 varying float vTurn;
 
 const vec3 AUTUMN_AMBER = vec3(0.78, 0.36, 0.04);
 const vec3 AUTUMN_CRIMSON = vec3(0.5, 0.07, 0.03);
+const vec3 SNOW = vec3(0.82, 0.87, 0.94);
 
 float transmittedLight(vec3 normal, vec3 viewDirection, vec3 lightDirection) {
   float lit = clamp(dot(-normal, lightDirection) * 0.85 + 0.15, 0.0, 1.0);
@@ -29,9 +35,10 @@ float transmittedLight(vec3 normal, vec3 viewDirection, vec3 lightDirection) {
 }
 
 void main() {
-  float coverage = vOrgan < 0.5 ? leafCoverage(vUv) : 1.0;
+  float coverage = vOrgan < 0.5 ? leafCoverage(vUv) : vCut > 0.5 ? petalCoverage(vUv, vCut, vPhase) : 1.0;
   if (coverage < 0.02) discard;
-  vec3 normal = normalize(vWorldNormal) * (gl_FrontFacing ? 1.0 : -1.0);
+  float upper = gl_FrontFacing ? 1.0 : 0.0;
+  vec3 facing = normalize(vWorldNormal) * (gl_FrontFacing ? 1.0 : -1.0);
   vec3 viewDirection = normalize(cameraPosition - vWorldPosition);
   float organness = min(vOrgan, 1.0);
   float stamen = step(1.5, vOrgan);
@@ -39,21 +46,31 @@ void main() {
   float inner = step(3.5, vOrgan) - fruit;
   float heart = step(2.5, vOrgan) - step(3.5, vOrgan);
   float leafness = 1.0 - organness;
+  float petalness = organness * (1.0 - stamen);
 
   float across = abs(vUv.x - 0.5) * 2.0;
-  float midrib = 1.0 - smoothstep(0.0, 0.1, across);
-  float branching = abs(fract(vUv.y * 6.0 - across * 1.4) - 0.5) * 2.0;
-  float sideVeins = (1.0 - smoothstep(0.0, 0.16, branching)) * (1.0 - across * 0.7);
-  float veins = clamp(max(midrib, sideVeins * 0.7) * smoothstep(1.0, 0.75, vUv.y), 0.0, 1.0) * leafness;
   float margin = smoothstep(0.55, 1.0, across);
+  float detail = 1.0 - smoothstep(0.012, 0.05, max(fwidth(vUv.x), fwidth(vUv.y)));
+  Surface surface = Surface(0.0, 0.0);
+  if (leafness > 0.5) surface = leafSurface(vUv);
+  else if (petalness > 0.5) surface = petalSurface(vUv, vPhase);
+  float veins = surface.veins * detail;
+  float grain = mix(uLeafScale * 0.014, uOrganSize * 0.04, organness) * mix(-1.0, 1.0, upper);
+  vec3 normal = bumpNormal(facing, vWorldPosition, surface.height, grain * detail);
 
-  float tone = clamp(vUv.y * 0.55 + (vPhase - 0.5) * 0.5 + 0.2, 0.0, 1.0);
+  float tone = clamp(vUv.y * 0.45 + (vPhase - 0.5) * 0.6 + 0.25, 0.0, 1.0);
+  float warmth = fract(vPhase * 13.7) - 0.5;
   vec3 autumn = mix(AUTUMN_AMBER, AUTUMN_CRIMSON, vPhase);
   float spring = (1.0 - smoothstep(0.0, 0.25, uSeason)) * 0.6;
-  vec3 leaf = mix(uLeafDeep, uLeafBright, tone);
-  leaf = mix(leaf, uLeafBright, max(veins * 0.3, spring));
-  leaf = mix(leaf, autumn, vTurn);
-  vec3 petal = uOrganColor * mix(0.62, 1.08, smoothstep(0.0, 0.7, vUv.y)) * mix(0.9, 1.1, vPhase);
+  vec3 leaf = mix(uLeafDeep, uLeafBright, tone) * vec3(1.0 + warmth * 0.18, 1.0, 1.0 - warmth * 0.24);
+  leaf = mix(leaf, uLeafBright * 1.12, max(veins * 0.34 * leafness, spring));
+  vec3 underside = mix(leaf, vec3(dot(leaf, LUMA)), 0.28) * 1.16 + uLeafBright * 0.04;
+  leaf = mix(mix(underside, underside * 0.8, veins * leafness), leaf, upper);
+  leaf = mix(leaf, autumn * mix(0.82, 1.0, upper), vTurn);
+
+  vec3 petal = uOrganColor * mix(0.58, 1.08, smoothstep(0.0, 0.7, vUv.y)) * mix(0.9, 1.1, vPhase);
+  petal = mix(petal, petal * 0.78 + uOrganCore * 0.06, veins * petalness);
+  petal = mix(petal, mix(petal, vec3(1.0), 0.16), margin * smoothstep(0.4, 1.0, vUv.y));
   vec3 filament = mix(petal, uOrganCore, smoothstep(0.5, 0.8, vUv.y));
   float florets = 0.5 + 0.5 * sin(vUv.y * 60.0);
   vec3 disc = uOrganCore * mix(0.62, 1.12, florets) * mix(0.7, 1.0, smoothstep(0.0, 0.3, vUv.y));
@@ -64,25 +81,43 @@ void main() {
   float husk = mix(1.0, mix(0.5, 1.18, fract(vUv.y * scales + 0.5 * floor(vUv.x * scales))), scaled);
   vec3 rind = mix(uOrganColor, uOrganCore, clamp(0.55 * smoothstep(0.45, 1.0, vUv.y) + (vPhase - 0.5) * 0.7, 0.0, 1.0)) * husk;
   vec3 organ = mix(mix(petal, mix(mix(filament, disc, heart), corona, inner), stamen), rind, fruit);
-  vec3 albedo = mix(leaf, organ, organness);
+  organ = mix(mix(uLeafBright, organ, 0.2) * 0.85, organ, uRipeness);
+  float snow = uSnow * smoothstep(0.25, 0.65, facing.y + 0.3 * (vPhase - 0.5)) * (1.0 - fruit);
+  vec3 albedo = mix(mix(leaf, organ, organness), SNOW, snow);
 
-  float sun = getShadowMask();
-  vec3 light = hemisphereLight(normal);
-  light += uKeyColor * wrappedDiffuse(normal, uKeyDirection, 0.35) * sun;
-  light += uBackColor * wrappedDiffuse(normal, uBackDirection, 0.2);
-  vec3 color = albedo * light * vShade;
+  vec3 leafScatter = mix(leaf * leaf * 2.2, mix(uSubsurface, autumn * 1.7, vTurn), 0.55);
+  vec3 scatterTint = mix(leafScatter, organ * mix(vec3(1.0), organ, 0.35) * 1.25, organness);
 
-  float thinness = (1.0 - veins * 0.7) * mix(0.8, 1.15, margin);
-  vec3 through = uKeyColor * transmittedLight(normal, viewDirection, uKeyDirection) * sun;
-  through += uBackColor * transmittedLight(normal, viewDirection, uBackDirection);
-  vec3 leafScatter = mix(leaf, mix(uSubsurface, autumn * 1.7, vTurn), 0.5);
-  vec3 scatterTint = mix(leafScatter, mix(organ, vec3(1.0), 0.3), organness);
-  color += scatterTint * through * thinness * uTranslucency * mix(0.55, 1.0, vShade) * (1.0 - heart - fruit);
+  float sky = vShade;
+  float soft = 0.3 * petalness * (1.0 - fruit - heart);
+  float sun = mix(soft, 1.0, castShadow(0)) * mix(0.45, 1.0, sky);
+  float fill = mix(soft, 1.0, castShadow(1)) * mix(0.45, 1.0, sky);
+  float inward = clamp(vInward * (gl_FrontFacing ? 1.0 : -1.0), 0.0, 1.0);
+  float nested = 1.0 - vNest * (0.3 + 0.45 * inward) * petalness * (1.0 - fruit - heart);
+  float seat = mix(mix(0.72, 1.0, smoothstep(0.0, 0.3, vUv.y)), 1.0, fruit + heart) * nested;
+  vec3 light = ambientLight(normal, sky);
+  light += (uKeyColor * 0.07 + uBackColor * 0.05) * mix(vec3(1.0), scatterTint * 1.6, 0.7) * (1.0 - 0.65 * sky);
+  light += uKeyColor * wrappedDiffuse(normal, uKeyDirection, 0.3) * sun;
+  light += uBackColor * wrappedDiffuse(normal, uBackDirection, 0.2) * fill;
+  vec3 color = albedo * light * seat;
 
-  vec3 halfVector = normalize(uKeyDirection + viewDirection);
-  float gloss = pow(max(dot(normal, halfVector), 0.0), 42.0);
-  color += uKeyColor * gloss * mix(mix(0.12, 0.3, organness), 0.7 * (1.0 - scaled), fruit) * vShade * sun;
-  color += uRimColor * fresnelTerm(normal, viewDirection, 4.0) * 0.05;
+  float thinness = (1.0 - veins * 0.6) * mix(0.8, 1.15, margin);
+  vec3 through = uKeyColor * transmittedLight(facing, viewDirection, uKeyDirection) * sun;
+  through += uBackColor * transmittedLight(facing, viewDirection, uBackDirection) * fill;
+  color += scatterTint * through * thinness * uTranslucency * (1.0 - heart - fruit) * (1.0 - snow);
+
+  float waxy = mix(mix(0.2, 1.0, upper) * (1.0 - vTurn * 0.5), 0.35, organness);
+  float roughness = clamp(mix(mix(0.62, 0.26, uLeafGloss), mix(0.55, 0.3, fruit * (1.0 - scaled)), organness) + (vPhase - 0.5) * 0.1, 0.16, 0.9);
+  float reflectance = mix(0.045, 0.06, fruit);
+  vec3 shine = uKeyColor * glossyLobe(normal, viewDirection, uKeyDirection, roughness, reflectance) * sun;
+  shine += uBackColor * glossyLobe(normal, viewDirection, uBackDirection, roughness, reflectance) * fill * 0.5;
+  float grazing = reflectance + (1.0 - reflectance) * fresnelTerm(normal, viewDirection, 5.0);
+  shine += skyRadiance(reflect(-viewDirection, normal)) * grazing * sky * (1.0 - roughness);
+  color += shine * waxy * mix(0.55, 1.8, fruit);
+
+  float velvet = fresnelTerm(normal, viewDirection, 2.6) * petalness * (1.0 - fruit - heart);
+  color += mix(organ, vec3(1.0), 0.25) * velvet * 0.22 * (light + uRimColor * 0.04);
+  color += uRimColor * fresnelTerm(normal, viewDirection, 4.0) * 0.04 * fill;
 
   float breath = 0.5 + 0.5 * sin(uTime * 1.3 + vPhase * 6.28318530718);
   float core = 1.0 - smoothstep(0.0, 0.95, across);
