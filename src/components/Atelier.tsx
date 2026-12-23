@@ -37,7 +37,7 @@ export function Atelier() {
 
   useEffect(() => {
     void useHerbariumStore.persist.rehydrate();
-    const shared = readSharedSpecies(window.location.hash);
+    const shared = readSharedSpecies(window.location);
     if (shared) useBotanyStore.getState().adoptSpecies(shared);
   }, []);
 
