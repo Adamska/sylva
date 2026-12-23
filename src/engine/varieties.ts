@@ -69,7 +69,7 @@ export function habit(
   const [trunkRadius, lengthDecay, angleJitter, leafShape, leafSize] = build;
   return {
     grammar: { axiom, rules: rules.map(([symbol, successor]) => ({ symbol, successor })), iterations, angleDeg, stepLength, radiusScale, tropismGravity },
-    form: { trunkRadius, lengthDecay, angleJitter, leafShape, leafSize, organShape: 'blossom', organSize: 0.12, barkStyle: 'furrowed', ...traits },
+    form: { trunkRadius, lengthDecay, angleJitter, leafShape, leafSize, organShape: 'blossom', organSize: 0.12, barkStyle: 'furrowed', ground: 'moss', ...traits },
     palette,
     mood,
   };

@@ -11,6 +11,7 @@ export interface OrganSpec {
   shade: number;
   rule: number;
   organ: number;
+  cut: number;
   phase: number;
 }
 
@@ -27,6 +28,7 @@ export interface BladeSpec extends OrganSpec {
   length: number;
   halfWidth: number;
   rows: number;
+  columns: number;
   droop: number;
   curl: number;
   fold: number;
@@ -42,8 +44,8 @@ export const HEART_ORGAN = 3;
 export const INNER_ORGAN = 4;
 export const FRUIT_ORGAN = 5;
 
-export const bladeVertexCount = (rows: number) => (rows + 1) * 3;
-export const bladeIndexCount = (rows: number) => rows * 12;
+export const bladeVertexCount = (rows: number, columns = 3) => (rows + 1) * columns;
+export const bladeIndexCount = (rows: number, columns = 3) => rows * (columns - 1) * 6;
 
 export class FoliageWriter {
   private readonly positions: Float32Array;
@@ -57,6 +59,7 @@ export class FoliageWriter {
   private readonly shade: Float32Array;
   private readonly rules: Float32Array;
   private readonly organs: Float32Array;
+  private readonly cuts: Float32Array;
   private readonly indices: Uint32Array;
   private vertex = 0;
   private cursor = 0;
@@ -73,6 +76,7 @@ export class FoliageWriter {
     this.shade = new Float32Array(vertexTotal);
     this.rules = new Float32Array(vertexTotal);
     this.organs = new Float32Array(vertexTotal);
+    this.cuts = new Float32Array(vertexTotal);
     this.indices = new Uint32Array(indexTotal);
   }
 
@@ -102,6 +106,7 @@ export class FoliageWriter {
     this.shade[this.vertex] = spec.shade;
     this.rules[this.vertex] = spec.rule;
     this.organs[this.vertex] = spec.organ;
+    this.cuts[this.vertex] = spec.cut;
     this.vertex++;
   }
 
@@ -110,9 +115,23 @@ export class FoliageWriter {
     this.cursor += corners.length;
   }
 
+  private strip(base: number, columns: number): void {
+    for (let column = 0; column < columns - 1; column++) {
+      const near = base + column;
+      const far = near + columns;
+      this.indices[this.cursor++] = near;
+      this.indices[this.cursor++] = far;
+      this.indices[this.cursor++] = near + 1;
+      this.indices[this.cursor++] = near + 1;
+      this.indices[this.cursor++] = far;
+      this.indices[this.cursor++] = far + 1;
+    }
+  }
+
   blade(spec: BladeSpec): void {
     let { dx, dy, dz } = spec;
-    const { sx, sy, sz, rows } = spec;
+    const { sx, sy, sz, rows, columns } = spec;
+    const cupped = columns > 3;
     let px = spec.ox + spec.rx;
     let py = spec.oy + spec.ry;
     let pz = spec.oz + spec.rz;
@@ -127,9 +146,10 @@ export class FoliageWriter {
       const nz = dx * sy - dy * sx;
       const width = spec.halfWidth * Math.max(0, spec.outline(t));
       const lift = width * spec.fold;
-      for (let column = -1; column <= 1; column++) {
-        const edge = Math.abs(column);
-        const tilt = -column * spec.fold;
+      for (let index = 0; index < columns; index++) {
+        const column = (2 * index) / (columns - 1) - 1;
+        const edge = cupped ? column * column : Math.abs(column);
+        const tilt = -column * spec.fold * (cupped ? 2 : 1);
         const tx = nx + sx * tilt;
         const ty = ny + sy * tilt;
         const tz = nz + sz * tilt;
@@ -148,8 +168,7 @@ export class FoliageWriter {
         );
       }
       if (row === rows) break;
-      const base = this.vertex - 3;
-      this.triangles([base, base + 3, base + 1, base + 1, base + 3, base + 4, base + 1, base + 4, base + 2, base + 2, base + 4, base + 5]);
+      this.strip(this.vertex - columns, columns);
       px += dx * stride;
       py += dy * stride;
       pz += dz * stride;
@@ -178,6 +197,7 @@ export class FoliageWriter {
         aShade: { array: this.shade, itemSize: 1 },
         aRule: { array: this.rules, itemSize: 1 },
         aOrgan: { array: this.organs, itemSize: 1 },
+        aCut: { array: this.cuts, itemSize: 1 },
       },
       index: this.indices,
     };

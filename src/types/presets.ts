@@ -25,7 +25,7 @@ export const SPECIES_PRESETS: readonly SpeciesPreset[] = [
         radiusScale: 0.66,
         tropismGravity: 0.1,
       },
-      form: { trunkRadius: 0.17, lengthDecay: 0.9, angleJitter: 0.36, leafShape: 'ovate', leafSize: 0.12, organShape: 'blossom', organSize: 0.14, barkStyle: 'banded' },
+      form: { trunkRadius: 0.17, lengthDecay: 0.9, angleJitter: 0.36, leafShape: 'ovate', leafSize: 0.12, organShape: 'blossom', organSize: 0.14, barkStyle: 'banded', ground: 'moss' },
       palette: {
         barkDark: '#221616',
         barkLight: '#6d4d47',
@@ -59,7 +59,7 @@ export const SPECIES_PRESETS: readonly SpeciesPreset[] = [
         radiusScale: 0.64,
         tropismGravity: 0.6,
       },
-      form: { trunkRadius: 0.2, lengthDecay: 0.88, angleJitter: 0.22, leafShape: 'lanceolate', leafSize: 0.26, organShape: 'blossom', organSize: 0.12, barkStyle: 'furrowed' },
+      form: { trunkRadius: 0.2, lengthDecay: 0.88, angleJitter: 0.22, leafShape: 'lanceolate', leafSize: 0.26, organShape: 'blossom', organSize: 0.12, barkStyle: 'furrowed', ground: 'moss' },
       palette: {
         barkDark: '#2a2019',
         barkLight: '#7b6650',
@@ -92,7 +92,7 @@ export const SPECIES_PRESETS: readonly SpeciesPreset[] = [
         radiusScale: 0.6,
         tropismGravity: -0.1,
       },
-      form: { trunkRadius: 0.14, lengthDecay: 0.6, angleJitter: 0.14, leafShape: 'needle', leafSize: 0.2, organShape: 'berry', organSize: 0.12, barkStyle: 'plated' },
+      form: { trunkRadius: 0.14, lengthDecay: 0.6, angleJitter: 0.14, leafShape: 'needle', leafSize: 0.2, organShape: 'berry', organSize: 0.12, barkStyle: 'plated', ground: 'needles' },
       palette: {
         barkDark: '#241a15',
         barkLight: '#8a5f43',
@@ -125,7 +125,7 @@ export const SPECIES_PRESETS: readonly SpeciesPreset[] = [
         radiusScale: 0.8,
         tropismGravity: 0,
       },
-      form: { trunkRadius: 0.2, lengthDecay: 1, angleJitter: 0.1, leafShape: 'sword', leafSize: 2.2, organShape: 'blossom', organSize: 0.12, barkStyle: 'smooth' },
+      form: { trunkRadius: 0.2, lengthDecay: 1, angleJitter: 0.1, leafShape: 'sword', leafSize: 2.2, organShape: 'blossom', organSize: 0.12, barkStyle: 'smooth', ground: 'sand' },
       palette: {
         barkDark: '#3a3527',
         barkLight: '#8d8667',
@@ -157,7 +157,7 @@ export const SPECIES_PRESETS: readonly SpeciesPreset[] = [
         radiusScale: 0.74,
         tropismGravity: -0.14,
       },
-      form: { trunkRadius: 0.17, lengthDecay: 0.86, angleJitter: 0.3, leafShape: 'polyp', leafSize: 0.085, organShape: 'blossom', organSize: 0.12, barkStyle: 'smooth' },
+      form: { trunkRadius: 0.17, lengthDecay: 0.86, angleJitter: 0.3, leafShape: 'polyp', leafSize: 0.085, organShape: 'blossom', organSize: 0.12, barkStyle: 'smooth', ground: 'moss' },
       palette: {
         barkDark: '#0b1f33',
         barkLight: '#2b6f8f',

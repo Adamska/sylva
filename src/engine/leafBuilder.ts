@@ -1,4 +1,5 @@
 import type { LeafShape, PlantForm } from '@/types/botany';
+import type { Canopy } from './canopy';
 import { bladeIndexCount, bladeVertexCount, FoliageWriter, LEAF_ORGAN } from './foliageWriter';
 import type { LimbMetrics } from './limbMetrics';
 import type { MeshData } from './meshData';
@@ -40,11 +41,11 @@ export interface FoliageBuild {
   truncated: boolean;
 }
 
-export function buildFoliageMesh(skeleton: Skeleton, limbs: LimbMetrics, form: PlantForm, seed: number, detail: number): FoliageBuild {
+export function buildFoliageMesh(skeleton: Skeleton, limbs: LimbMetrics, form: PlantForm, seed: number, detail: number, canopy: Canopy, solid: boolean): FoliageBuild {
   const { leafCount, leafOrigins, leafHeadings, leafNormals, leafScales, leafSegments, leafRules, leafKinds } = skeleton;
   const rng = createRng(seed ^ 0x51ed270b);
   const leaf = LEAF_PROFILES[form.leafShape];
-  const organs = planOrgans(form.organShape, detail);
+  const organs = planOrgans(form.organShape, detail, solid);
   const leafRows = Math.max(1, Math.round(leaf.rows * detail));
 
   let organNodes = 0;
@@ -68,23 +69,6 @@ export function buildFoliageMesh(skeleton: Skeleton, limbs: LimbMetrics, form: P
     leafBlades * bladeIndexCount(leafRows) + keptOrgans * organs.indices,
   );
 
-  let cx = 0;
-  let cy = 0;
-  let cz = 0;
-  for (let node = 0; node < leafCount; node++) {
-    cx += leafOrigins[node * 3];
-    cy += leafOrigins[node * 3 + 1];
-    cz += leafOrigins[node * 3 + 2];
-  }
-  cx /= leafCount || 1;
-  cy /= leafCount || 1;
-  cz /= leafCount || 1;
-  let canopyRadius = 1e-3;
-  for (let node = 0; node < leafCount; node++) {
-    const o = node * 3;
-    canopyRadius = Math.max(canopyRadius, Math.hypot(leafOrigins[o] - cx, leafOrigins[o + 1] - cy, leafOrigins[o + 2] - cz));
-  }
-
   const room = measureLeafRoom(skeleton, organs.clearance * form.organSize, form.leafSize * 1.25);
   const fan = (leaf.fanDeg ?? 0) * DEG_TO_RAD;
   const spec = { outline: leaf.outline } as OrganScratch;
@@ -107,14 +91,14 @@ export function buildFoliageMesh(skeleton: Skeleton, limbs: LimbMetrics, form: P
     const lx = (frame.lx = uy * hz - uz * hy);
     const ly = (frame.ly = uz * hx - ux * hz);
     const lz = (frame.lz = ux * hy - uy * hx);
-    const depth = Math.min(1, Math.hypot(leafOrigins[o] - cx, leafOrigins[o + 1] - cy, leafOrigins[o + 2] - cz) / canopyRadius);
 
     spec.ox = leafOrigins[o];
     spec.oy = leafOrigins[o + 1];
     spec.oz = leafOrigins[o + 2];
     spec.flex = leafSegments[node] >= 0 ? limbs.endFlex[leafSegments[node]] : 0.08;
-    spec.shade = 0.5 + 0.5 * Math.min(1, Math.max(0, (depth - 0.2) / 0.65));
+    spec.shade = canopy.skyAt(spec.ox, spec.oy, spec.oz);
     spec.rule = leafRules[node];
+    spec.cut = 0;
     if (isOrgan) {
       organs.write(writer, spec, frame, node, form.organSize * leafScales[node], organWiden, rng);
       continue;
@@ -123,6 +107,7 @@ export function buildFoliageMesh(skeleton: Skeleton, limbs: LimbMetrics, form: P
     const offset = GOLDEN_ANGLE * node * cluster;
     spec.organ = LEAF_ORGAN;
     spec.rows = leafRows;
+    spec.columns = 3;
     spec.droop = leaf.droop;
     spec.curl = 0;
     spec.fold = leaf.fold;

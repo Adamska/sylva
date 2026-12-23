@@ -1,12 +1,12 @@
 import type { FlowerShape } from '@/types/botany';
 import { EXOTIC_FLOWERS } from './exoticFlowers';
 import { INNER_ORGAN } from './foliageWriter';
-import { broad, pointed, rounded, stamens, strap, tongue, whorl, type FlowerProfile } from './petalKit';
+import { broad, notched, pointed, rounded, stamens, strap, tongue, whorl, type FlowerProfile } from './petalKit';
 
 export type { FlowerProfile } from './petalKit';
 
 const CLASSIC_FLOWERS = {
-  blossom: { whorls: [whorl(5, 62, -12, 1, 0.66, rounded, { fold: 0.16 })], core: 0, dome: 1, tiltDeg: 68, lift: 0.25, flutter: 0.7, scatter: 0.1, clearance: 0 },
+  blossom: { whorls: [whorl(5, 64, -16, 1, 0.8, notched, { fold: 0.2, rows: 4 })], core: 0, dome: 1, tiltDeg: 68, lift: 0.25, flutter: 0.7, scatter: 0.1, clearance: 0 },
   daisy: {
     whorls: [whorl(18, 78, 14, 1, 0.26, strap, { fold: 0.08, inset: 0.24 })],
     core: 0.28,
@@ -26,7 +26,7 @@ const CLASSIC_FLOWERS = {
     scatter: 0.06, clearance: 0.9,
   },
   tulip: {
-    whorls: [whorl(3, 40, -52, 1, 0.74, broad, { fold: 0.32, rows: 5 }), whorl(3, 34, -46, 0.96, 0.7, broad, { fold: 0.32, rows: 5 })],
+    whorls: [whorl(3, 40, -52, 1, 0.74, broad, { fold: 0.32, rows: 5, columns: 5 }), whorl(3, 34, -46, 0.96, 0.7, broad, { fold: 0.32, rows: 5, columns: 5 })],
     core: 0.09,
     dome: 1.6,
     tiltDeg: 0,
@@ -36,10 +36,12 @@ const CLASSIC_FLOWERS = {
   },
   rose: {
     whorls: [
-      whorl(5, 74, -58, 1, 0.95, broad, { fold: 0.3, rows: 4 }),
-      whorl(5, 54, -50, 0.84, 0.9, broad, { fold: 0.3, rows: 4 }),
-      whorl(4, 34, -36, 0.68, 0.85, broad, { fold: 0.3 }),
-      whorl(3, 16, -14, 0.52, 0.8, broad, { fold: 0.3 }),
+      whorl(5, 84, -34, 1, 1.05, broad, { fold: 0.18, rows: 5, columns: 5 }),
+      whorl(5, 68, -50, 0.92, 1, broad, { fold: 0.24, rows: 5, columns: 5 }),
+      whorl(5, 52, -58, 0.82, 0.96, broad, { fold: 0.3, rows: 4, columns: 5 }),
+      whorl(4, 36, -54, 0.7, 0.92, broad, { fold: 0.38, rows: 4, columns: 5 }),
+      whorl(4, 24, -62, 0.6, 0.9, broad, { fold: 0.4, rows: 4, columns: 5 }),
+      whorl(3, 12, -70, 0.52, 0.86, broad, { fold: 0.44, rows: 4, columns: 5 }),
     ],
     core: 0,
     dome: 1,
@@ -57,9 +59,9 @@ const CLASSIC_FLOWERS = {
     flutter: 0.3,
     scatter: 0.05, clearance: 0.5,
   },
-  bell: { whorls: [whorl(5, 10, 62, 1, 0.62, broad, { fold: 0.5, rows: 4 })], core: 0, dome: 1, tiltDeg: 0, lift: -1.6, flutter: 0.55, scatter: 0.05, clearance: 0 },
+  bell: { whorls: [whorl(5, 10, 62, 1, 0.62, broad, { fold: 0.5, rows: 4, columns: 5 })], core: 0, dome: 1, tiltDeg: 0, lift: -1.6, flutter: 0.55, scatter: 0.05, clearance: 0 },
   poppy: {
-    whorls: [whorl(3, 62, -40, 1, 0.98, broad, { fold: 0.3, rows: 4 }), whorl(3, 54, -34, 0.94, 0.94, broad, { fold: 0.3, rows: 4 }), stamens(10, 40, 0.3)],
+    whorls: [whorl(3, 62, -40, 1, 0.98, broad, { fold: 0.26, rows: 4, columns: 5, wavy: true }), whorl(3, 54, -34, 0.94, 0.94, broad, { fold: 0.26, rows: 4, columns: 5, wavy: true }), stamens(10, 40, 0.3)],
     core: 0.14,
     dome: 1.2,
     tiltDeg: 0,
@@ -133,7 +135,7 @@ const CLASSIC_FLOWERS = {
     clearance: 0.5,
   },
   calla: {
-    whorls: [whorl(1, 22, 40, 1, 1.15, pointed, { fold: 0.8, rows: 5 })],
+    whorls: [whorl(1, 22, 40, 1, 1.15, pointed, { fold: 0.8, rows: 6, columns: 7 })],
     core: 0.075,
     dome: 5,
     tiltDeg: 0,

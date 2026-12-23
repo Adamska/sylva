@@ -39,4 +39,5 @@ export const SHAPED_LEAVES = {
   holly: shaped(0.5, 2, 56, 0.4, 0.2, 3, 0.5),
   trifoliate: shaped(1, 2, 60, 0.4, 0.06, 2, 1),
   pad: shaped(1, 1, 0, 0, 0, 2, 0.2),
+  palm: shaped(0.44, 1, 0, 1.3, -0.3, 9, 0.45),
 } satisfies Record<string, BladeProfile>;

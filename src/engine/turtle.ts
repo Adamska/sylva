@@ -28,6 +28,7 @@ export interface Skeleton {
   leafRules: Uint8Array;
   leafKinds: Uint8Array;
   truncated: boolean;
+  pruned?: Uint8Array;
 }
 
 const DEG_TO_RAD = Math.PI / 180;

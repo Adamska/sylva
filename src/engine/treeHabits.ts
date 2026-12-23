@@ -100,6 +100,6 @@ export const TREE_HABITS = {
     [0.2, 0.92, 0.1, 'needle', 0.1],
     { ...greens, barkDark: '#24482c', barkLight: '#5f9a5a', organ: '#f6f1e4', organCore: '#f0c63a' },
     'goldenHour',
-    { barkStyle: 'ribbed', organShape: 'poppy', organSize: 0.16 },
+    { barkStyle: 'ribbed', organShape: 'poppy', organSize: 0.16, ground: 'sand' },
   ),
 } as const;

@@ -1,5 +1,6 @@
 import { isFruit, type OrganShape } from '@/types/botany';
 import { FLOWER_PROFILES, type FlowerProfile } from './flowerProfiles';
+import { cutOf, whole } from './petalKit';
 import { bladeIndexCount, bladeVertexCount, HEART_ORGAN, HINGE_SHARE, type BladeSpec, type FoliageWriter } from './foliageWriter';
 import { planFruits } from './fruitBuilder';
 import { orbIndexCount, orbVertexCount, writeOrb, type OrbSpec } from './orbWriter';
@@ -30,8 +31,10 @@ export interface OrganPlan {
 const GOLDEN_ANGLE = 2.39996323;
 const DEG_TO_RAD = Math.PI / 180;
 const WIDE_HEART = 0.4;
+const MIN_CUT_ASPECT = 0.1;
 
-function planFlowers(profile: FlowerProfile, detail: number): OrganPlan {
+function planFlowers(profile: FlowerProfile, detail: number, solid: boolean): OrganPlan {
+  const cuts = profile.whorls.map((whorl) => (solid || whorl.aspect < MIN_CUT_ASPECT ? 0 : cutOf(whorl.outline, whorl.wavy)));
   const rows = profile.whorls.map((whorl) => Math.max(1, Math.round(whorl.rows * detail)));
   const wide = profile.core >= WIDE_HEART;
   const segments = Math.max(5, Math.round((wide ? 16 : 8) * detail));
@@ -43,8 +46,8 @@ function planFlowers(profile: FlowerProfile, detail: number): OrganPlan {
   return {
     clearance: profile.clearance,
     blades: profile.whorls.reduce((total, whorl) => total + whorl.count, 0),
-    vertices: profile.whorls.reduce((total, whorl, index) => total + whorl.count * bladeVertexCount(rows[index]), hasHeart ? orbVertexCount(segments, rings) : 0),
-    indices: profile.whorls.reduce((total, whorl, index) => total + whorl.count * bladeIndexCount(rows[index]), hasHeart ? orbIndexCount(segments, rings) : 0),
+    vertices: profile.whorls.reduce((total, whorl, index) => total + whorl.count * bladeVertexCount(rows[index], whorl.columns), hasHeart ? orbVertexCount(segments, rings) : 0),
+    indices: profile.whorls.reduce((total, whorl, index) => total + whorl.count * bladeIndexCount(rows[index], whorl.columns), hasHeart ? orbIndexCount(segments, rings) : 0),
     write: (writer, spec, frame, node, size, widen, rng) => {
       const roll = GOLDEN_ANGLE * node;
       let ax = frame.hx * tiltCos + (frame.lx * Math.cos(roll) + frame.ux * Math.sin(roll)) * tiltSin;
@@ -81,9 +84,11 @@ function planFlowers(profile: FlowerProfile, detail: number): OrganPlan {
       profile.whorls.forEach((whorl, index) => {
         spec.organ = whorl.tone;
         spec.rows = rows[index];
+        spec.columns = whorl.columns;
         spec.fold = whorl.fold;
         spec.curl = whorl.curlDeg * DEG_TO_RAD;
-        spec.outline = whorl.outline;
+        spec.cut = cuts[index];
+        spec.outline = cuts[index] ? whole : whorl.outline;
         const turn = whorl.turnDeg === null ? (Math.PI * index) / whorl.count : whorl.turnDeg * DEG_TO_RAD;
         for (let petal = 0; petal < whorl.count; petal++) {
           const angle = start + turn + (Math.PI * 2 * petal) / whorl.count;
@@ -100,6 +105,7 @@ function planFlowers(profile: FlowerProfile, detail: number): OrganPlan {
           spec.rx = radialX * whorl.inset * size;
           spec.ry = radialY * whorl.inset * size;
           spec.rz = radialZ * whorl.inset * size;
+          spec.curl = whorl.curlDeg * DEG_TO_RAD * vary();
           spec.length = size * whorl.length * vary();
           spec.halfWidth = spec.length * whorl.aspect * 0.5 * widen;
           writer.blade(spec);
@@ -109,6 +115,7 @@ function planFlowers(profile: FlowerProfile, detail: number): OrganPlan {
       if (!hasHeart) return;
       const seat = profile.dome > 1 ? profile.core * size * profile.dome * 0.9 : 0;
       spec.organ = HEART_ORGAN;
+      spec.cut = 0;
       spec.radius = profile.core * size;
       spec.squash = profile.dome;
       spec.cx = spec.ox + ax * seat;
@@ -123,6 +130,6 @@ function planFlowers(profile: FlowerProfile, detail: number): OrganPlan {
   };
 }
 
-export function planOrgans(shape: OrganShape, detail: number): OrganPlan {
-  return isFruit(shape) ? planFruits(shape, detail) : planFlowers(FLOWER_PROFILES[shape], detail);
+export function planOrgans(shape: OrganShape, detail: number, solid: boolean): OrganPlan {
+  return isFruit(shape) ? planFruits(shape, detail) : planFlowers(FLOWER_PROFILES[shape], detail, solid);
 }

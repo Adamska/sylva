@@ -22,6 +22,7 @@ export const LEAF_SHAPES = [
   'holly',
   'trifoliate',
   'pad',
+  'palm',
 ] as const;
 export const FRUIT_SHAPES = ['berry', 'cone', 'pod', 'spike', 'cluster', 'egg'] as const;
 export const FLOWER_SHAPES = [
@@ -50,6 +51,7 @@ export const FLOWER_SHAPES = [
 ] as const;
 export const ORGAN_SHAPES = [...FLOWER_SHAPES, ...FRUIT_SHAPES] as const;
 export const BARK_STYLES = ['furrowed', 'plated', 'smooth', 'papery', 'banded', 'ringed', 'flaky', 'fibrous', 'ribbed', 'jointed'] as const;
+export const GROUNDS = ['moss', 'sand', 'rock', 'water', 'needles'] as const;
 export const LIGHTING_MOODS = ['goldenHour', 'studio', 'moonlit', 'abyssal', 'dawn'] as const;
 
 export type LeafShape = (typeof LEAF_SHAPES)[number];
@@ -57,6 +59,7 @@ export type FruitShape = (typeof FRUIT_SHAPES)[number];
 export type FlowerShape = (typeof FLOWER_SHAPES)[number];
 export type OrganShape = FlowerShape | FruitShape;
 export type BarkStyle = (typeof BARK_STYLES)[number];
+export type Ground = (typeof GROUNDS)[number];
 export const isFruit = (shape: OrganShape): shape is FruitShape => (FRUIT_SHAPES as readonly string[]).includes(shape);
 export type LightingMood = (typeof LIGHTING_MOODS)[number];
 
@@ -111,6 +114,7 @@ export const formSchema = z.object({
   organShape: z.enum(ORGAN_SHAPES),
   organSize: ranged(PARAMETER_RANGES.organSize),
   barkStyle: z.enum(BARK_STYLES).default('furrowed'),
+  ground: z.enum(GROUNDS).default('moss'),
 });
 
 export const paletteSchema = z.object({

@@ -5,9 +5,23 @@ import { CONIFER_HABITS } from './coniferHabits';
 import { CROWN_HABITS } from './crownHabits';
 import { FIELD_HABITS } from './fieldHabits';
 import { TROPICAL_HABITS } from './tropicalHabits';
+import type { Ground } from '@/types/botany';
+import type { Template } from '../varieties';
 
 export { cane, TWIGS } from './crownHabits';
 export { BARKS, LEAVES } from './palettes';
 export { potted } from './tropicalHabits';
 
-export const HABITS = { ...TREE_HABITS, ...HERB_HABITS, ...CROWN_HABITS, ...CONIFER_HABITS, ...TROPICAL_HABITS, ...ARID_HABITS, ...FIELD_HABITS } as const;
+const settle = <Habits extends Record<string, Template>>(habits: Habits, ground: Ground): Habits =>
+  Object.fromEntries(Object.entries(habits).map(([name, template]) => [name, { ...template, form: { ...template.form, ground } }])) as Habits;
+
+export const HABITS = {
+  ...TREE_HABITS,
+  ...HERB_HABITS,
+  ...CROWN_HABITS,
+  ...settle(CONIFER_HABITS, 'needles'),
+  ...TROPICAL_HABITS,
+  ...settle(ARID_HABITS, 'sand'),
+  ...FIELD_HABITS,
+  ...settle({ aquatic: FIELD_HABITS.aquatic, marsh: FIELD_HABITS.marsh }, 'water'),
+} as const;

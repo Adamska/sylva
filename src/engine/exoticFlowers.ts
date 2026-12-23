@@ -17,13 +17,13 @@ const flower = (profile: Partial<FlowerProfile> & Pick<FlowerProfile, 'whorls'>)
 export const EXOTIC_FLOWERS = {
   iris: flower({
     whorls: [
-      whorl(3, 74, 88, 1, 0.5, broad, { fold: 0.3, rows: 5, turnDeg: 0 }),
+      whorl(3, 74, 88, 1, 0.5, broad, { fold: 0.3, rows: 5, columns: 5, turnDeg: 0, wavy: true }),
       whorl(3, 16, -34, 0.86, 0.46, broad, { fold: 0.3, rows: 4, turnDeg: 60 }),
       whorl(3, 66, 60, 0.42, 0.16, tongue, { rows: 2, turnDeg: 0, tone: INNER_ORGAN }),
     ],
   }),
   hibiscus: flower({
-    whorls: [whorl(5, 72, 16, 1, 0.92, broad, { fold: 0.22, rows: 4 }), filaments(7, 150, 0.12, INNER_ORGAN)],
+    whorls: [whorl(5, 72, 16, 1, 0.92, broad, { fold: 0.2, rows: 4, columns: 5, wavy: true }), filaments(7, 150, 0.12, INNER_ORGAN)],
     core: 0.045,
     dome: 11,
     lift: 0.3,

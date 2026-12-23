@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { BARK_STYLES, LEAF_SHAPES, LIGHTING_MOODS, ORGAN_SHAPES, type Species } from './botany';
+import { BARK_STYLES, GROUNDS, LEAF_SHAPES, LIGHTING_MOODS, ORGAN_SHAPES, type Species } from './botany';
 
 export const PROMPT_MAX_LENGTH = 240;
 
@@ -33,6 +33,7 @@ export const speciesDraftSchema = z.object({
     organShape: z.enum(ORGAN_SHAPES).describe('Shape drawn by the K symbol'),
     organSize: z.number().describe('Petal length or fruit diameter, 0.02 to 0.6'),
     barkStyle: z.enum(BARK_STYLES).describe('Surface of the trunk and limbs'),
+    ground: z.enum(GROUNDS).describe('What the plant grows from on the stage'),
   }),
   palette: z.object({
     barkDark: z.string().describe('Hex colour such as #2a2019'),
