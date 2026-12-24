@@ -6,6 +6,7 @@ import type { PlantForm } from '@/types/botany';
 export interface DisplayedSpecimen {
   bark: BufferGeometry;
   foliage: BufferGeometry;
+  limbs?: Float32Array;
   stats: SpecimenStats;
   trunkRadius: number;
   form: PlantForm;
@@ -23,9 +24,9 @@ interface StudioBridge {
   controls: OrbitControls | null;
   specimen: DisplayedSpecimen | null;
   turntable: Turntable | null;
-  shake: number;
 }
 
-export const studio: StudioBridge = { gl: null, scene: null, camera: null, controls: null, specimen: null, turntable: null, shake: 0 };
+export const studio: StudioBridge = { gl: null, scene: null, camera: null, controls: null, specimen: null, turntable: null };
 
 export const AMBIENCE_GROUP = 'sylva-ambience';
+export const CLOSE_UP = 'sylva-close-up';

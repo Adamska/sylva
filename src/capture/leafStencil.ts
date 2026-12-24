@@ -1,8 +1,9 @@
-import { Mesh, NoBlending, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, WebGLRenderTarget } from 'three';
-import { LEAF_PROFILES } from '@/engine/leafBuilder';
+import { Mesh, NoBlending, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, WebGLRenderTarget } from 'three';
+import { bladeProfile, leafAspect } from '@/engine/leafBuilder';
 import { isCutOut } from '@/engine/leafShapes';
 import { studio } from '@/scene/studioBridge';
 import leafMaskChunk from '@/shaders/leafMask.glsl';
+import leafOutlinesChunk from '@/shaders/leafOutlines.glsl';
 import stencilFragment from '@/shaders/leafStencil.frag';
 import stencilVertex from '@/shaders/leafStencil.vert';
 import { LEAF_SHAPES, type Species } from '@/types/botany';
@@ -13,12 +14,12 @@ const MIN_ALPHA = 1;
 
 export function renderLeafStencil({ form, palette }: Species, tinted: boolean): HTMLCanvasElement | null {
   const gl = studio.gl;
-  if (!gl || !isCutOut(LEAF_PROFILES[form.leafShape])) return null;
+  if (!gl || !isCutOut(bladeProfile(form))) return null;
 
   const material = new ShaderMaterial({
     vertexShader: stencilVertex,
-    fragmentShader: `${leafMaskChunk}\n${stencilFragment}`,
-    uniforms: { uLeafStyle: { value: LEAF_SHAPES.indexOf(form.leafShape) }, uLeafAspect: { value: LEAF_PROFILES[form.leafShape].aspect } },
+    fragmentShader: `${leafOutlinesChunk}\n${leafMaskChunk}\n${stencilFragment}`,
+    uniforms: { uLeafStyle: { value: LEAF_SHAPES.indexOf(form.leafShape) }, uLeafAspect: { value: leafAspect(form) }, uSprig: { value: new Vector2(form.sprig ?? 0, bladeProfile(form).aspect) } },
     depthTest: false,
     depthWrite: false,
     blending: NoBlending,

@@ -15,7 +15,6 @@ uniform vec3 uRimColor;
 uniform float uHighlightRule;
 uniform float uHighlight;
 uniform vec3 uLamp;
-uniform vec4 uCoil;
 
 const float DIFFUSE_SCALE = 0.31830989;
 const vec3 HIGHLIGHT_TINT = vec3(0.85, 0.6, 0.26);
@@ -48,13 +47,6 @@ vec3 skyRadiance(vec3 direction) {
   float back = pow(max(dot(direction, uBackDirection), 0.0), 8.0);
   float key = pow(max(dot(direction, uKeyDirection), 0.0), 8.0);
   return dome + (uBackColor * back + uKeyColor * key) * 0.12;
-}
-
-vec3 lampLight(vec3 site, float sky) {
-  float turn = (site.y - uCoil.x) / uCoil.y - atan(site.z, site.x) + uCoil.z;
-  float gap = (fract(turn / 6.28318531 + 0.5) - 0.5) * 6.28318531 * uCoil.y;
-  float near = exp(-gap * gap / (uCoil.w * uCoil.w)) * smoothstep(-2.0 * uCoil.w, 0.0, site.y - uCoil.x);
-  return uLamp * (mix(0.05, 0.02, sky) + near * mix(0.12, 0.3, sky));
 }
 
 float wrappedDiffuse(vec3 normal, vec3 lightDirection, float wrap) {

@@ -28,6 +28,7 @@ export const winterUniforms = {
   uLandscapeMap: { value: blank as Texture },
   uIceTile: { value: blank as Texture },
   uSnowTile: { value: blank as Texture },
+  uGroundMap: { value: blank as Texture },
   uEnvMap: { value: blank as Texture },
   uGifts: { value: GIFTS.map(({ x, z, size }) => new Vector4(x, z, Math.hypot(size[0], size[2]) * 0.62, size[1])) },
 };

@@ -1,4 +1,5 @@
 uniform sampler2D uSource;
+uniform sampler2D uVeiled;
 
 varying vec2 vScreen;
 
@@ -20,7 +21,8 @@ vec3 encodeSrgb(vec3 color) {
 
 void main() {
   vec4 texel = texture2D(uSource, vScreen * 0.5 + 0.5);
-  float coverage = clamp(texel.a, 0.0, 1.0);
+  vec3 behind = texture2D(uVeiled, vScreen * 0.5 + 0.5).rgb - texel.rgb;
+  float coverage = clamp(max(texel.a, 1.0 - dot(behind, vec3(1.0 / 3.0))), 0.0, 1.0);
   vec3 straight = coverage > 0.0 ? texel.rgb / coverage : vec3(0.0);
   gl_FragColor = vec4(encodeSrgb(acesFilmic(straight)), coverage);
 }

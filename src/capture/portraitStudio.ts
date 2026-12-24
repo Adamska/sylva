@@ -28,6 +28,7 @@ interface PortraitSet {
 const PORTRAIT_FOV = 26;
 const PORTRAIT_SEASON = 0.3;
 const STAR_ROOM = 1.13;
+const NIGHT_GREENS = 0.36;
 const AZIMUTH = MathUtils.degToRad(28);
 const ELEVATION = MathUtils.degToRad(7);
 let portraitSet: PortraitSet | null = null;
@@ -52,7 +53,8 @@ export function renderPortrait(gl: WebGLRenderer, request: PortraitRequest): HTM
   const { uniforms } = materials;
 
   applyPalette(uniforms, species.palette);
-  applyForm(uniforms, species.form);
+  if (isFestive(species.form)) for (const { value } of [uniforms.uLeafDeep, uniforms.uLeafBright, uniforms.uSubsurface]) value.multiplyScalar(NIGHT_GREENS);
+  applyForm(uniforms, species.form, stats.height);
   applyMood(uniforms, MOODS[request.mood ?? species.mood]);
   uniforms.uWindStrength.value = 0;
   uniforms.uFlutter.value = 0;
@@ -76,7 +78,7 @@ export function renderPortrait(gl: WebGLRenderer, request: PortraitRequest): HTM
   bark.geometry = request.bark;
   foliage.geometry = request.foliage;
   const dressing = isFestive(species.form) ? buildOrnaments({ bark: request.bark, foliage: request.foliage, stats, trunkRadius: species.form.trunkRadius, form: species.form }, trim) : null;
-  lightOrnaments(uniforms, dressing, 1, 1);
+  lightOrnaments(uniforms, dressing, 1, 1, 1);
   if (dressing) scene.add(dressing.group);
   const portrait = renderSnapshot(gl, scene, camera, width, height);
   if (dressing) scene.remove(dressing.group);

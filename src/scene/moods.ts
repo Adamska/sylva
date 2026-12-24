@@ -112,7 +112,7 @@ export const MOODS: Record<LightingMood, MoodPreset> = {
     keyPosition: [-5, 5.6, 4.4],
     backColor: '#c2e8ff',
     backIntensity: 2.7,
-    backPosition: [3.5, 3.1, -6.5],
+    backPosition: [4.8, 5.4, -5.4],
     skyColor: '#27465c',
     groundColor: '#0a1a26',
     rimColor: '#a6ecff',

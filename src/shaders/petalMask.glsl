@@ -8,7 +8,19 @@ float petalWidth(float t, float cut) {
   return sqrt(sin(MASK_PI * pow(0.08 + 0.92 * t, 0.8)));
 }
 
+vec2 corollaAt(vec2 uv, float cut) {
+  vec2 from = (uv - 0.5) * 2.0;
+  float lobe = atan(from.y, from.x) / (2.0 * MASK_PI) * floor(fract(cut) * 10.0 + 0.5);
+  return vec2(abs(fract(lobe) - 0.5) * 2.0, length(from));
+}
+
 float petalCoverage(vec2 uv, float cut, float phase) {
+  if (cut > 8.5) {
+    vec2 at = corollaAt(uv, cut);
+    float rim = (0.5 + 0.47 * sqrt(max(0.0, 1.0 - at.x * at.x)) - 0.11 * smoothstep(0.26, 0.0, at.x)) - at.y;
+    return clamp(rim / max(fwidth(at.y), 1e-5) + 0.5, 0.0, 1.0);
+  }
+  if (cut > 7.5) return 1.0;
   float t = clamp(uv.y, 0.001, 0.999);
   float side = abs(uv.x - 0.5) * 2.0;
   float inside = petalWidth(t, cut) - side;

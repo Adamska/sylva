@@ -1,12 +1,12 @@
 'use client';
 
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { AdditiveBlending, CircleGeometry, Group, LinearMipmapLinearFilter, ShaderMaterial, type Camera, type IUniform, type Object3D, type Scene, type WebGLRenderer } from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import mirrorFragment from '@/shaders/mirror.frag';
 import mirrorVertex from '@/shaders/mirror.vert';
-import { AMBIENCE_GROUP } from './studioBridge';
+import { AMBIENCE_GROUP, CLOSE_UP } from './studioBridge';
 
 const RESOLUTION_SHARE = 0.35;
 const REACH = 14;
@@ -56,7 +56,7 @@ export function FloorMirror({ level, polish = 1, share = RESOLUTION_SHARE, reach
     reflector.onBeforeRender = () => {};
     const draw = (renderer: WebGLRenderer, scene: Scene, camera: Camera) => {
       scene.traverse((object) => {
-        if (object.name === AMBIENCE_GROUP && object.visible && object !== reflector) hidden.push(object);
+        if ((object.name === AMBIENCE_GROUP || object.name === CLOSE_UP) && object.visible && object !== reflector) hidden.push(object);
       });
       hidden.forEach((object) => (object.visible = false));
       reflect(renderer, scene, camera, reflector.geometry, surface, NO_GROUP);
@@ -66,12 +66,14 @@ export function FloorMirror({ level, polish = 1, share = RESOLUTION_SHARE, reach
     return { mirror: reflector, refresh: draw };
   }, [dress, reach]);
 
+  const shading = useRef(false);
   useFrame(({ scene, camera }) => {
     if (!mirror.parent) return;
+    shading.current = !shading.current;
+    if (shading.current) return;
     camera.updateMatrixWorld();
-    gl.shadowMap.needsUpdate = true;
+    gl.shadowMap.autoUpdate = false;
     refresh(gl, scene, camera);
-    if (!gl.shadowMap.needsUpdate) gl.shadowMap.autoUpdate = false;
   }, BEFORE_COMPOSER);
   useFrame(() => {
     gl.shadowMap.autoUpdate = true;

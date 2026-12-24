@@ -1,86 +1,31 @@
-import { Color, DoubleSide, FrontSide, ShaderMaterial, UniformsLib, UniformsUtils, Vector2, Vector3, Vector4 } from 'three';
+import { Color, DoubleSide, FrontSide, ShaderMaterial, UniformsLib, UniformsUtils } from 'three';
 import barkFragment from '@/shaders/bark.frag';
 import barkVertex from '@/shaders/bark.vert';
 import depthFragment from '@/shaders/depth.frag';
 import foliageFragment from '@/shaders/foliage.frag';
 import foliageDepthFragment from '@/shaders/foliageDepth.frag';
 import foliageVertex from '@/shaders/foliage.vert';
+import flutterChunk from '@/shaders/flutter.glsl';
 import leafMaskChunk from '@/shaders/leafMask.glsl';
+import leafOutlinesChunk from '@/shaders/leafOutlines.glsl';
 import leafSurfaceChunk from '@/shaders/leafSurface.glsl';
 import petalMaskChunk from '@/shaders/petalMask.glsl';
 import lightingChunk from '@/shaders/lighting.glsl';
 import noiseChunk from '@/shaders/noise.glsl';
 import shadowChunk from '@/shaders/shadowCoords.glsl';
+import weatherChunk from '@/shaders/weather.glsl';
+import trimChunk from '@/shaders/trim.glsl';
 import windChunk from '@/shaders/wind.glsl';
 import { BARK_STYLES, isFestive, isFruit, LEAF_SHAPES, ORGAN_SHAPES, type Ground, type LeafShape, type OrganShape, type Palette, type PlantForm } from '@/types/botany';
-import { LEAF_PROFILES } from '@/engine/leafBuilder';
+import { bladeProfile, leafAspect } from '@/engine/leafBuilder';
+import { isEvergreen } from '@/engine/plants/evergreens';
+import { ribCount } from '@/engine/spineBuilder';
+import { traitLeaves } from './leafWind';
 import { BLANK_SCAN, loadedScan, requestScan, scanTile } from './barkScans';
 import type { MoodLights } from './moods';
+import { createSpecimenUniforms, type LightUniforms, type SpecimenUniforms } from './specimenUniforms';
 
-export function createLightUniforms() {
-  return {
-    uKeyDirection: { value: new Vector3(0, 1, 0) },
-    uKeyColor: { value: new Color() },
-    uBackDirection: { value: new Vector3(0, 1, 0) },
-    uBackColor: { value: new Color() },
-    uSkyColor: { value: new Color() },
-    uGroundColor: { value: new Color() },
-    uRimColor: { value: new Color() },
-  };
-}
-
-export type LightUniforms = ReturnType<typeof createLightUniforms>;
-
-function createUniforms() {
-  return {
-    ...createLightUniforms(),
-    uTime: { value: 0 },
-    uWindTime: { value: 0 },
-    uWindStrength: { value: 0.6 },
-    uTurbulence: { value: 1 },
-    uWindDirection: { value: new Vector2(1, 0) },
-    uSpecimenHeight: { value: 4 },
-    uTrunkRadius: { value: 0.2 },
-    uGrowth: { value: 1 },
-    uTouchOrigin: { value: new Vector3() },
-    uTouchRay: { value: new Vector3(0, 0, -1) },
-    uTouchPush: { value: new Vector3() },
-    uTouchStir: { value: 0 },
-    uSeason: { value: 0.3 },
-    uOrganScale: { value: 1 },
-    uBud: { value: 0 },
-    uRipeness: { value: 1 },
-    uSnow: { value: 0 },
-    uFrost: { value: 0 },
-    uHighlightRule: { value: 0 },
-    uHighlight: { value: 0 },
-    uFlutter: { value: 1 },
-    uTranslucency: { value: 1 },
-    uBarkRelief: { value: 1 },
-    uBarkStyle: { value: 0 },
-    uBarkMap: { value: BLANK_SCAN },
-    uBarkScan: { value: new Vector3(0, 1, 1) },
-    uLeafStyle: { value: 0 },
-    uLeafAspect: { value: 0.5 },
-    uOrganStyle: { value: 0 },
-    uLeafGloss: { value: 0.5 },
-    uLeafScale: { value: 0.2 },
-    uOrganSize: { value: 0.2 },
-    uGlow: { value: 0 },
-    uBarkDark: { value: new Color() },
-    uBarkLight: { value: new Color() },
-    uLeafDeep: { value: new Color() },
-    uLeafBright: { value: new Color() },
-    uSubsurface: { value: new Color() },
-    uGlowColor: { value: new Color() },
-    uLamp: { value: new Color(0) },
-    uCoil: { value: new Vector4(0, 1, 0, 1) },
-    uOrganColor: { value: new Color() },
-    uOrganCore: { value: new Color() },
-  };
-}
-
-export type SpecimenUniforms = ReturnType<typeof createUniforms>;
+export { createLightUniforms, type LightUniforms, type SpecimenUniforms } from './specimenUniforms';
 
 export interface SpecimenMaterials {
   uniforms: SpecimenUniforms;
@@ -92,17 +37,17 @@ export interface SpecimenMaterials {
 }
 
 export function createSpecimenMaterials(): SpecimenMaterials {
-  const uniforms = createUniforms();
+  const uniforms = createSpecimenUniforms();
   const lit = { ...UniformsUtils.clone(UniformsLib.lights), ...uniforms };
-  const barkVertexShader = `${shadowChunk}\n${windChunk}\n${barkVertex}`;
-  const foliageVertexShader = `${shadowChunk}\n${windChunk}\n${foliageVertex}`;
+  const barkVertexShader = `${shadowChunk}\n${trimChunk}\n${windChunk}\n${barkVertex}`;
+  const foliageVertexShader = `${shadowChunk}\n${trimChunk}\n${windChunk}\n${flutterChunk}\n${foliageVertex}`;
 
   const bark = new ShaderMaterial({
     name: 'SylvaBark',
     uniforms: lit,
     lights: true,
     vertexShader: barkVertexShader,
-    fragmentShader: `${lightingChunk}\n${noiseChunk}\n${barkFragment}`,
+    fragmentShader: `${lightingChunk}\n${trimChunk}\n${noiseChunk}\n${weatherChunk}\n${barkFragment}`,
     side: FrontSide,
   });
   const foliage = new ShaderMaterial({
@@ -110,7 +55,7 @@ export function createSpecimenMaterials(): SpecimenMaterials {
     uniforms: lit,
     lights: true,
     vertexShader: foliageVertexShader,
-    fragmentShader: `${lightingChunk}\n${noiseChunk}\n${leafMaskChunk}\n${petalMaskChunk}\n${leafSurfaceChunk}\n${foliageFragment}`,
+    fragmentShader: `${lightingChunk}\n${trimChunk}\n${noiseChunk}\n${weatherChunk}\n${leafOutlinesChunk}\n${leafMaskChunk}\n${petalMaskChunk}\n${leafSurfaceChunk}\n${foliageFragment}`,
     side: DoubleSide,
     alphaToCoverage: true,
   });
@@ -124,7 +69,7 @@ export function createSpecimenMaterials(): SpecimenMaterials {
     name: 'SylvaFoliageDepth',
     uniforms,
     vertexShader: foliageVertexShader,
-    fragmentShader: `${leafMaskChunk}\n${petalMaskChunk}\n${foliageDepthFragment}`,
+    fragmentShader: `${leafOutlinesChunk}\n${leafMaskChunk}\n${petalMaskChunk}\n${foliageDepthFragment}`,
     side: DoubleSide,
   });
 
@@ -145,7 +90,7 @@ export function applyPalette(uniforms: SpecimenUniforms, palette: Palette): void
 }
 
 const DEFAULT_GLOSS = 0.5;
-const LEAF_GLOSS: Partial<Record<LeafShape, number>> = { holly: 1, split: 0.9, oblong: 0.85, pad: 0.8, heart: 0.7, sword: 0.65, polyp: 0.7, ovate: 0.6, needle: 0.4, scale: 0.35, frond: 0.4, palm: 0.75, linear: 0.35, spray: 0.6 };
+const LEAF_GLOSS: Partial<Record<LeafShape, number>> = { holly: 0.85, split: 0.6, oblong: 0.5, pad: 0.6, heart: 0.48, sword: 0.4, polyp: 0.7, ovate: 0.46, needle: 0.4, scale: 0.35, frond: 0.4, palm: 0.42, linear: 0.35, spray: 0.6, tuft: 0.45, cypress: 0.35, fleshy: 0.7, fanpalm: 0.6, paddle: 0.4 };
 
 const SCAN_FADE_SECONDS = 0.7;
 
@@ -165,13 +110,21 @@ export function easeScan(uniforms: SpecimenUniforms, delta: number): void {
   if (uniforms.uBarkMap.value !== BLANK_SCAN && scan.x < 1) scan.x = Math.min(1, scan.x + delta / SCAN_FADE_SECONDS);
 }
 
-export function applyForm(uniforms: SpecimenUniforms, form: PlantForm): void {
+export function applyForm(uniforms: SpecimenUniforms, form: PlantForm, height: number): void {
+  const { leaf, organ, grip } = traitLeaves(form, height);
+  uniforms.uLeafWind.value.set(...leaf);
+  uniforms.uOrganWind.value.set(...organ);
+  uniforms.uLeafGrip.value.set(...grip);
   uniforms.uBarkStyle.value = BARK_STYLES.indexOf(form.barkStyle);
   applyScan(uniforms, form.barkStyle);
   uniforms.uLeafStyle.value = LEAF_SHAPES.indexOf(form.leafShape);
-  uniforms.uLeafAspect.value = LEAF_PROFILES[form.leafShape].aspect;
+  uniforms.uLeafAspect.value = leafAspect(form);
+  uniforms.uSprig.value.set(form.sprig ?? 0, bladeProfile(form).aspect);
   uniforms.uOrganStyle.value = ORGAN_SHAPES.indexOf(form.organShape);
   uniforms.uLeafGloss.value = LEAF_GLOSS[form.leafShape] ?? DEFAULT_GLOSS;
+  uniforms.uSupple.value = isFestive(form) ? 0 : 1;
+  uniforms.uShoot.value = form.posed && form.woody ? 1 : 0;
+  uniforms.uRibs.value = ribCount(form.trunkRadius);
   uniforms.uLeafScale.value = form.leafSize;
   uniforms.uOrganSize.value = form.organSize;
 }
@@ -201,10 +154,12 @@ export function snowCover(season: number, ground: Ground): number {
   return ground === 'sand' || ground === 'water' ? 0 : Math.max(ramp(0.84, 0.95, season), 1 - ramp(0, 0.05, season));
 }
 
+const SUMMER = [0.24, 0.44] as const;
+
 export function applySeason(uniforms: SpecimenUniforms, form: PlantForm, season: number): void {
   const scale = organScale(form.organShape, season);
   const fruit = isFruit(form.organShape);
-  uniforms.uSeason.value = season;
+  uniforms.uSeason.value = isEvergreen(form) ? Math.min(SUMMER[1], Math.max(SUMMER[0], season)) : season;
   uniforms.uOrganScale.value = scale;
   uniforms.uBud.value = fruit ? 0 : 1 - ramp(0.2, 1, scale);
   uniforms.uRipeness.value = fruit ? ramp(0.28, 0.6, season) : 1;

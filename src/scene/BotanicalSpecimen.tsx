@@ -8,15 +8,19 @@ import { toGeometry } from '@/engine/geometry';
 import { fitScale } from '@/engine/stage';
 import { useBotanyStore } from '@/store/useBotanyStore';
 import { Grove } from './Grove';
+import { createDepthOrder, type DepthOrder } from './depthOrder';
 import { currentLife } from './lifeClock';
 import { liveMood } from './liveMood';
+import { liveWeather } from './liveWeather';
 import { Ornaments } from './Ornaments';
-import { createPointerWind } from './pointerWind';
+import { FULL_WIND, windForce } from './gust';
+import { createWindField } from './windField';
 import { applyForm, applyMood, applyPalette, applySeason, createSpecimenMaterials, easeScan } from './specimenMaterials';
 import { studio, type DisplayedSpecimen } from './studioBridge';
 
 const GROW_SECONDS = 2.2;
 const RETRACT_SECONDS = 0.55;
+const CENTRE = { x: 0, z: 0, turn: 0 };
 const DEG_TO_RAD = Math.PI / 180;
 
 function release(specimen: DisplayedSpecimen | null): void {
@@ -33,23 +37,24 @@ export function BotanicalSpecimen() {
   const cuts = useBotanyStore((state) => state.cuts);
 
   const materials = useMemo(createSpecimenMaterials, []);
-  const pointerWind = useMemo(createPointerWind, []);
+  const field = useMemo(() => createWindField(materials.uniforms), [materials]);
   const group = useRef<Group>(null);
   const barkMesh = useRef<Mesh>(null);
   const foliageMesh = useRef<Mesh>(null);
   const shown = useRef<DisplayedSpecimen | null>(null);
   const staged = useRef<DisplayedSpecimen | null>(null);
+  const order = useRef<DepthOrder | null>(null);
   const motion = useRef({ growth: 0, retracting: false, awaiting: false, windClock: 0 });
 
   useEffect(
     () => () => {
       materials.dispose();
-      pointerWind.dispose();
+      field.dispose();
       release(shown.current);
       release(staged.current);
       shown.current = staged.current = studio.specimen = null;
     },
-    [materials, pointerWind],
+    [materials, field],
   );
 
   useEffect(() => {
@@ -58,7 +63,7 @@ export function BotanicalSpecimen() {
     void requestBuild({ grammar, form, seed, cuts }).then((data) => {
       if (stale) return;
       release(staged.current);
-      staged.current = { bark: toGeometry(data.bark), foliage: toGeometry(data.foliage), stats: data.stats, trunkRadius: form.trunkRadius, form };
+      staged.current = { bark: toGeometry(data.bark), foliage: toGeometry(data.foliage), limbs: data.limbs, stats: data.stats, trunkRadius: form.trunkRadius, form };
       motion.current.awaiting = false;
       useBotanyStore.getState().reportStats(data.stats);
     });
@@ -107,26 +112,32 @@ export function BotanicalSpecimen() {
       shown.current = studio.specimen = next;
       barkMesh.current.geometry = next.bark;
       foliageMesh.current.geometry = next.foliage;
+      order.current = createDepthOrder(next.foliage);
       group.current.scale.setScalar(fitScale(next.stats));
       uniforms.uSpecimenHeight.value = next.stats.height;
       uniforms.uTrunkRadius.value = next.trunkRadius;
       applyPalette(uniforms, species.palette);
-      applyForm(uniforms, next.form);
+      applyForm(uniforms, next.form, next.stats.height);
+      field.plant(0, next.limbs ?? null, next.form, next.stats.height, CENTRE);
     }
 
+    if (group.current) order.current?.track(state.camera, group.current, state.clock.elapsedTime);
     applyMood(uniforms, liveMood);
-    pointerWind.update(state, uniforms, step);
     current.windClock += step * wind.speed;
     uniforms.uTime.value = state.clock.elapsedTime;
     uniforms.uWindTime.value = current.windClock;
-    uniforms.uWindStrength.value += (wind.strength - uniforms.uWindStrength.value) * Math.min(1, step * 4);
+    uniforms.uWindStrength.value += (windForce(wind.strength) - uniforms.uWindStrength.value) * Math.min(1, step * 4);
     uniforms.uTurbulence.value = wind.turbulence;
+    field.blow(step * wind.speed, { clock: current.windClock, mean: uniforms.uWindStrength.value * FULL_WIND, turbulence: wind.turbulence }, heading);
     uniforms.uWindDirection.value.set(Math.cos(heading), Math.sin(heading));
     uniforms.uFlutter.value = shading.flutter;
     uniforms.uTranslucency.value = shading.translucency;
     uniforms.uBarkRelief.value = shading.barkRelief;
     uniforms.uGrowth.value = (1 - (1 - current.growth) ** 3) * life.age;
     applySeason(uniforms, species.form, life.season);
+    uniforms.uDamp.value = liveWeather.damp;
+    uniforms.uDew.value = liveWeather.dew;
+    uniforms.uRime.value = liveWeather.frost;
     easeScan(uniforms, step);
     uniforms.uHighlightRule.value = highlightRule ?? uniforms.uHighlightRule.value;
     uniforms.uHighlight.value += ((highlightRule === null ? 0 : 1) - uniforms.uHighlight.value) * Math.min(1, step * 10);
@@ -134,10 +145,10 @@ export function BotanicalSpecimen() {
 
   return (
     <>
-      <Grove materials={materials} />
+      <Grove materials={materials} field={field} />
       <group ref={group}>
         <mesh ref={barkMesh} onClick={prune} material={materials.bark} customDepthMaterial={materials.barkDepth} castShadow receiveShadow frustumCulled={false} dispose={null} />
-        <mesh ref={foliageMesh} material={materials.foliage} customDepthMaterial={materials.foliageDepth} castShadow receiveShadow frustumCulled={false} dispose={null} />
+        <mesh ref={foliageMesh} renderOrder={1} material={materials.foliage} customDepthMaterial={materials.foliageDepth} castShadow receiveShadow frustumCulled={false} dispose={null} />
         <Ornaments uniforms={materials.uniforms} />
       </group>
     </>

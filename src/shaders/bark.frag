@@ -1,5 +1,9 @@
 uniform vec3 uBarkDark;
 uniform vec3 uBarkLight;
+uniform float uShoot;
+uniform float uRibs;
+uniform float uTrunkRadius;
+uniform vec3 uLeafBright;
 uniform vec3 uLeafDeep;
 uniform vec3 uGlowColor;
 uniform float uGlow;
@@ -60,7 +64,8 @@ void main() {
 
   float sway = valueNoise(site * vec3(11.0, 11.0, 4.0) + 41.3);
   vec3 drift = site + vec3(sway - 0.5, mottle - 0.5, sway - mottle) * vec3(0.05, 0.05, 0.1) + (fibre - 0.62) * vec3(0.014, 0.014, 0.03);
-  float scan = cracked ? uBarkScan.x : 0.0;
+  bool skinned = styled(2.0) || styled(3.0) || styled(4.0) || styled(5.0);
+  float scan = cracked || skinned ? uBarkScan.x : 0.0;
   vec2 slab = vec2(1.0, 0.5);
   vec2 chip = vec2(1.0, 0.5);
   if (cracked && scan < 0.999) {
@@ -74,7 +79,7 @@ void main() {
   float tone = mix(0.5, flaky ? slab.y : 0.6 * slab.y + 0.4 * chip.y, slabs);
   float height = furrow * (0.46 + 0.2 * slab.y + 0.12 * chip.y * chips) * mix(0.72, 1.0, flake) + 0.24 * fibre * furrow;
   float grain = 0.1 + 0.42 * tone + 0.28 * fibre + 0.2 * mottle;
-  if (scan > 0.001) {
+  if (cracked && scan > 0.001) {
     vec2 photo = scannedBark(site, angle);
     tone = mix(tone, photo.x, scan);
     height = mix(height, 0.06 + 0.8 * photo.y + 0.14 * fibre, scan);
@@ -105,12 +110,15 @@ void main() {
       height = 0.35 + 0.5 * ring + 0.15 * fibre;
       relief = 0.9;
     } else if (styled(8.0)) {
-      float rib = abs(sin(angle * 5.0));
-      float areole = step(0.93, rib) * step(0.82, fract(site.z * 9.0));
-      height = pow(rib, 0.7);
-      tone = 0.25 + 0.6 * rib;
-      fleck = areole * resolved(pixel, 40.0);
-      relief = 1.6;
+      float rib = abs(sin(angle * uRibs * 0.5));
+      float gap = 0.72 * TAU * uTrunkRadius / uRibs;
+      vec2 seat = vec2((fract(angle * uRibs / TAU) - 0.5) * TAU / uRibs * girth, (fract(site.z / gap) - 0.5) * gap) / gap;
+      float wool = smoothstep(0.17, 0.1, length(seat * vec2(1.0, 0.8)));
+      float halo = smoothstep(0.42, 0.12, length(seat));
+      height = 0.55 + 0.2 * halo + 0.12 * fibre;
+      tone = 0.12 + 0.62 * rib * rib + 0.16 * mottle + 0.1 * halo;
+      fleck = wool * resolved(pixel, 0.9 / gap);
+      relief = 0.8;
     } else if (styled(9.0)) {
       float joint = abs(fract(site.z * 2.6) - 0.5) * 2.0;
       mark = smoothstep(0.95, 0.99, joint);
@@ -118,6 +126,15 @@ void main() {
       height = 0.6 + 0.3 * smoothstep(0.85, 1.0, joint);
       sheen = 0.2;
     }
+  }
+  if (skinned && scan > 0.001) {
+    vec2 photo = scannedBark(site, angle);
+    float keep = styled(3.0) ? 0.55 : styled(5.0) ? 0.5 : 0.35;
+    mark *= mix(1.0, keep, scan);
+    tone = mix(tone, clamp((styled(3.0) ? 0.34 : 0.0) + 0.92 * photo.x + 0.2 * (mottle - 0.5), 0.0, 1.0), scan);
+    height = mix(height, 0.08 + 0.78 * photo.y + 0.14 * fibre, scan);
+    relief = mix(relief, 0.85, scan);
+    sheen = mix(sheen, styled(4.0) ? 0.1 : 0.035, scan);
   }
   float raised = smoothstep(0.12, 0.62, height);
 
@@ -133,33 +150,46 @@ void main() {
   float weathering = smoothstep(0.5, 0.82, mottle) * raised * (cracked ? 1.0 : 0.4);
   ridge = mix(ridge, vec3(dot(ridge, LUMA)) * 1.2 + uBarkLight * 0.1, 0.4 * weathering);
   vec3 oldWood = mix(mix(uBarkDark, ridge, 0.3) * 0.82, ridge, cracked ? raised : 1.0);
-  oldWood = mix(oldWood, uBarkDark * 0.55, mark) + uBarkLight * fleck;
+  oldWood = mix(oldWood, uBarkDark * 0.55, mark) + (styled(8.0) ? mix(uBarkLight, vec3(0.62, 0.55, 0.4), 0.7) : uBarkLight) * fleck;
   vec3 albedo = mix(youngWood, oldWood, age);
+  albedo = mix(albedo, mix(uLeafDeep, uLeafBright, 0.55) * (0.85 + 0.2 * fibre), uShoot * smoothstep(0.52, 0.4, vBarkRoughness));
   float damp = valueNoise(site * 3.3 + 11.0);
   float tuft = valueNoise(site * 46.0 + 5.0);
   float shelter = 0.4 * geometricNormal.y - 0.3 * dot(geometricNormal, uKeyDirection) + 0.45 * smoothstep(1.6, 0.0, vWorldPosition.y);
-  float moss = smoothstep(0.62, 0.86, damp + shelter + 0.12 * tuft) * age * (cracked ? 1.0 : 0.3) * (1.0 - uGlow) * resolved(pixel, 12.0);
+  float moss = smoothstep(0.62, 0.86, damp + shelter + 0.12 * tuft) * age * (cracked ? 1.0 : 0.62) * (1.0 - uGlow) * resolved(pixel, 12.0);
+  float hearthside = uTrimmed * step(dot(vWorldPosition.xz, vWorldPosition.xz), 1.0);
+  moss *= 1.0 - uTrimmed;
   moss *= styled(8.0) || styled(9.0) ? 0.0 : mix(0.6, 1.0, raised);
   albedo = mix(albedo, mix(uLeafDeep, vec3(0.16, 0.24, 0.06), 0.55) * (0.55 + 0.9 * tuft), moss * 0.85);
   float snow = uSnow * smoothstep(0.3, 0.62, geometricNormal.y + 0.35 * (damp - 0.5) + 0.1 * tuft);
+  snow = max(snow, hearthside * smoothstep(0.13, 0.07, vWorldPosition.y + 0.12 * (damp - 0.5) + 0.05 * tuft));
   albedo = mix(albedo, vec3(0.82, 0.87, 0.94) * (0.9 + 0.15 * tuft), snow);
+  float runnel = valueNoise(vec3(site.xy * 24.0, site.z * 1.6 + 3.0));
+  float wet = uDamp * (0.7 + 0.3 * smoothstep(0.35, 0.7, runnel));
+  albedo *= 1.0 - 0.46 * wet;
+  float rime = uRime * clamp(0.15 + 0.5 * geometricNormal.y + 0.7 * smoothstep(0.35, 0.8, height) * (0.4 + tuft), 0.0, 1.0);
+  albedo = mix(albedo, vec3(0.74, 0.81, 0.89), rime * 0.72);
   float cavity = cracked ? mix(1.0, mix(0.64, 1.0, smoothstep(0.05, 0.45, height)), age) : mix(0.72, 1.0, smoothstep(0.2, 0.7, height));
   cavity = mix(cavity, 1.0, max(moss * 0.6, snow));
   float grounding = mix(0.6, 1.0, smoothstep(0.0, 0.5, vWorldPosition.y));
 
-  float sky = mix(0.35, 1.0, vShade);
+  float sky = mix(mix(0.6, 0.35, uTrimmed), 1.0, vShade);
   float sun = castShadow(0) * mix(0.6, 1.0, sky);
   float fill = castShadow(1) * mix(0.6, 1.0, sky);
   vec3 light = ambientLight(normal, sky);
-  light += lampLight(vWorldPosition, vShade);
+  vec4 trim = trimAt(vWorldPosition);
+  light = light * refuge(trim) + uLamp * lampGlow(trim) * 0.5;
+  light += (uLamp * 0.42 + uSkyColor * 1.1 + uKeyColor * 0.12) * hearthside * smoothstep(1.0, 0.0, vWorldPosition.y) * (0.75 - 0.25 * normal.y);
   light += uKeyColor * wrappedDiffuse(normal, uKeyDirection, 0.2) * sun;
   light += uBackColor * wrappedDiffuse(normal, uBackDirection, 0.15) * fill;
   vec3 color = albedo * light * cavity * grounding;
 
   float roughness = cracked ? mix(0.55, 0.8, age) : clamp(0.62 - sheen * 1.6, 0.25, 0.7);
+  roughness = mix(roughness, 0.3, wet * mix(0.6, 1.0, smoothstep(0.45, 0.75, runnel)));
   vec3 shine = uKeyColor * glossyLobe(normal, viewDirection, uKeyDirection, roughness, 0.04) * sun;
   shine += uBackColor * glossyLobe(normal, viewDirection, uBackDirection, roughness, 0.04) * fill;
-  color += shine * cavity * (1.0 - moss);
+  color += shine * cavity * (1.0 - moss) * (1.0 + 1.6 * wet);
+  color += skyRadiance(reflect(-viewDirection, normal)) * fresnelTerm(normal, viewDirection, 4.0) * wet * 0.55 * sky;
 
   float rim = fresnelTerm(normal, viewDirection, 3.0);
   float backFacing = wrappedDiffuse(geometricNormal, uBackDirection, 0.6) / DIFFUSE_SCALE;

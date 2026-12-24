@@ -3,14 +3,16 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import { Color, DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, PlaneGeometry, ShaderMaterial, Vector2, Vector3 } from 'three';
-import { LEAF_PROFILES } from '@/engine/leafBuilder';
+import { leafAspect } from '@/engine/leafBuilder';
+import { isEvergreen } from '@/engine/plants/evergreens';
 import { createRng } from '@/engine/random';
 import driftFragment from '@/shaders/drift.frag';
 import driftVertex from '@/shaders/drift.vert';
 import type { Vessel } from '@/store/studioSlice';
 import { useBotanyStore } from '@/store/useBotanyStore';
-import { isFruit, type LeafShape } from '@/types/botany';
+import { isFruit, type LeafShape, type OrganShape } from '@/types/botany';
 import { fitScale, FLOOR_LEVEL } from '@/engine/stage';
+import { windForce } from './gust';
 import { currentLife } from './lifeClock';
 import { liveMood } from './liveMood';
 import { applyMood, createLightUniforms, organScale } from './specimenMaterials';
@@ -19,8 +21,9 @@ import { studio } from './studioBridge';
 const COUNT = 220;
 const LEDGES: Record<Vessel, number> = { plinth: 0, cloche: 0, pot: 1, tray: 2 };
 const PLENTIFUL = 900;
+const PETAL_SHARE: Partial<Record<OrganShape, number>> = { blossom: 0.24, plume: 0.16 };
 const AUTUMN = '#b8540c';
-const EVERGREEN: ReadonlySet<LeafShape> = new Set(['needle', 'scale', 'sword', 'pad', 'frond', 'palm', 'linear', 'spray']);
+const CLINGING: ReadonlySet<LeafShape> = new Set(['frond', 'linear']);
 const DEG_TO_RAD = Math.PI / 180;
 const ramp = (from: number, to: number, value: number) => Math.min(1, Math.max(0, (value - from) / (to - from)));
 
@@ -41,7 +44,7 @@ export function Drift() {
   const form = useBotanyStore((state) => state.species.form);
   const grammar = useBotanyStore((state) => state.species.grammar);
   const blooms = useMemo(() => !isFruit(form.organShape) && /K/.test(grammar.axiom + grammar.rules.map((rule) => rule.successor).join('')), [form, grammar]);
-  const sheds = !EVERGREEN.has(form.leafShape) && form.barkStyle !== 'ribbed';
+  const sheds = !isEvergreen(form) && !CLINGING.has(form.leafShape) && form.barkStyle !== 'ribbed';
 
   const assets = useMemo(() => {
     const uniforms = {
@@ -77,6 +80,7 @@ export function Drift() {
   useFrame(({ clock }) => {
     const { wind, species, stage } = useBotanyStore.getState();
     const life = currentLife();
+    const force = windForce(wind.strength);
     const { uniforms } = assets;
     const specimen = studio.specimen;
     applyMood(uniforms, liveMood);
@@ -86,17 +90,16 @@ export function Drift() {
     const flowering = blooms ? organScale(species.form.organShape, life.season) : 0;
     const petals = flowering > 0.3;
     const turn = ramp(0.52, 0.72, life.season);
-    const leafFall = sheds ? 0.05 + 0.2 * wind.strength + 0.75 * turn * (1 - ramp(0.93, 1, life.season)) : 0;
+    const leafFall = sheds ? 0.05 + 0.2 * force + 0.75 * turn * (1 - ramp(0.93, 1, life.season)) : 0;
 
     uniforms.uTime.value = clock.elapsedTime;
     uniforms.uLedges.value = LEDGES[stage.vessel];
     const plenty = Math.min(1, specimen.stats.blades / PLENTIFUL);
-    const shaken = sheds || petals ? studio.shake * 0.7 : 0;
-    uniforms.uActive.value = life.age < 0.5 ? 0 : Math.min(1, plenty * (petals ? 0.2 + 0.5 * wind.strength : leafFall) + shaken);
+    uniforms.uActive.value = life.age < 0.5 ? 0 : Math.min(1, plenty * (petals ? 0.2 + 0.5 * force : leafFall));
     uniforms.uCrown.value.set(specimen.stats.spread * fit * 0.85, specimen.stats.height * fit * 0.45, specimen.stats.height * fit * 0.95);
-    uniforms.uWind.value.set(Math.cos(heading), Math.sin(heading)).multiplyScalar(wind.strength);
-    uniforms.uSize.value = Math.min(0.16, Math.max(0.035, (petals ? species.form.organSize * 0.42 : species.form.leafSize * 0.8) * fit));
-    uniforms.uSlim.value = petals ? 0.62 : Math.min(0.75, Math.max(0.22, LEAF_PROFILES[species.form.leafShape].aspect));
+    uniforms.uWind.value.set(Math.cos(heading), Math.sin(heading)).multiplyScalar(force);
+    uniforms.uSize.value = Math.min(0.16, Math.max(0.03, (petals ? species.form.organSize * (PETAL_SHARE[species.form.organShape] ?? 0.42) : species.form.leafSize * (species.form.sprig ?? 1) * 0.8) * fit));
+    uniforms.uSlim.value = petals ? 0.62 : Math.min(0.75, Math.max(0.22, leafAspect(species.form)));
     if (petals) {
       uniforms.uTint.value.copy(assets.organ);
       uniforms.uTintAlt.value.copy(assets.organ).lerp(assets.leafAlt, 0.08);

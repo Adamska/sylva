@@ -6,7 +6,7 @@ const SPOKES = 180;
 const PLATEAU = 0.7;
 const TAU = Math.PI * 2;
 
-const shore = (angle: number) => 2.7 + 0.32 * Math.sin(angle * 2 + 0.6) + 0.2 * Math.sin(angle * 3 + 2.1) + 0.09 * Math.sin(angle * 7 + 0.4);
+const shore = (angle: number) => 2.85 + 0.38 * Math.sin(angle * 2 + 0.6) + 0.26 * Math.sin(angle * 3 + 2.1) + 0.13 * Math.sin(angle * 7 + 0.4) + 0.06 * Math.sin(angle * 13 + 1.9);
 
 export function hillHeight(x: number, z: number): number {
   const reach = Math.hypot(x, z);

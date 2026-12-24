@@ -28,7 +28,7 @@ function acquireResolver(): Resolver {
   const material = new ShaderMaterial({
     vertexShader: screenVertex,
     fragmentShader: resolveFragment,
-    uniforms: { uSource: { value: null } },
+    uniforms: { uSource: { value: null }, uVeiled: { value: null } },
     depthTest: false,
     depthWrite: false,
     blending: NoBlending,
@@ -43,6 +43,7 @@ function acquireResolver(): Resolver {
 
 export function renderSnapshot(gl: WebGLRenderer, scene: Scene, camera: Camera, width: number, height: number): HTMLCanvasElement {
   const beauty = new WebGLRenderTarget(width, height, { type: HalfFloatType, samples: 4 });
+  const veiled = new WebGLRenderTarget(width, height, { type: HalfFloatType, samples: 4 });
   const output = new WebGLRenderTarget(width, height, { depthBuffer: false });
   const resolve = acquireResolver();
   const previousTarget = gl.getRenderTarget();
@@ -56,16 +57,22 @@ export function renderSnapshot(gl: WebGLRenderer, scene: Scene, camera: Camera, 
     gl.setClearColor(0x000000, 0);
     gl.setRenderTarget(beauty);
     gl.render(scene, camera);
+    gl.setClearColor(0xffffff, 1);
+    gl.setRenderTarget(veiled);
+    gl.render(scene, camera);
+    gl.setClearColor(0x000000, 0);
     resolve.material.uniforms.uSource.value = beauty.texture;
+    resolve.material.uniforms.uVeiled.value = veiled.texture;
     gl.setRenderTarget(output);
     gl.render(resolve.scene, resolve.camera);
     gl.readRenderTargetPixels(output, 0, 0, width, height, pixels);
   } finally {
-    resolve.material.uniforms.uSource.value = null;
+    resolve.material.uniforms.uSource.value = resolve.material.uniforms.uVeiled.value = null;
     gl.setRenderTarget(previousTarget);
     gl.setClearColor(previousClear, previousAlpha);
     gl.autoClear = previousAutoClear;
     beauty.dispose();
+    veiled.dispose();
     output.dispose();
   }
 

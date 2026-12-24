@@ -25,9 +25,12 @@ export interface LifeSettings {
 
 export const VESSELS = ['plinth', 'pot', 'tray', 'cloche'] as const;
 export type Vessel = (typeof VESSELS)[number];
+export const WEATHERS = ['clear', 'dew', 'rain', 'frost'] as const;
+export type Weather = (typeof WEATHERS)[number];
 
 export interface StageSettings {
   vessel: Vessel;
+  weather: Weather;
   daylight: number;
 }
 
@@ -83,7 +86,7 @@ export const createStudioSlice: StateCreator<BotanyState, [], [], StudioSlice> =
   wind: { strength: 0.55, speed: 1, turbulence: 1, headingDeg: 35 },
   shading: { translucency: 1, barkRelief: 1, flutter: 1, bloom: 0.6, haze: 0.6, depthOfField: 0 },
   life: { age: 1, season: 0.27 },
-  stage: { vessel: 'plinth', daylight: 0.5 },
+  stage: { vessel: 'plinth', weather: 'clear', daylight: 0.5 },
   cuts: [],
   quality: 'full',
   autoRotate: true,

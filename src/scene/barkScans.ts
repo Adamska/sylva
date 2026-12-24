@@ -7,6 +7,10 @@ const TILES: Partial<Record<BarkStyle, readonly [number, number]>> = {
   plated: [1, 1],
   flaky: [1.5, 1.5],
   fibrous: [0.97, 0.97],
+  banded: [1.1, 1.1],
+  smooth: [1.3, 1.3],
+  ringed: [0.7, 1.4],
+  papery: [1.2, 1.2],
 };
 
 const loaded = new Map<BarkStyle, Texture>();

@@ -1,56 +1,73 @@
 uniform float uLeafStyle;
 uniform float uLeafAspect;
+uniform vec2 uSprig;
 
-const float MASK_PI = 3.14159265359;
+const float STALK = 0.13;
 
-float petiole(vec2 q, float reach) {
-  return min(0.014 - abs(q.x), reach - q.y);
+bool stalked(float style) {
+  return (style > 4.5 && style < 5.5) || (style > 7.5 && style < 8.5) || (style > 12.5 && style < 13.5) || (style > 17.5 && style < 18.5);
 }
 
-float heartOutline(vec2 q, float h) {
-  float x = q.x / h * 1.14;
-  float y = 1.25 - 2.25 * q.y;
-  float ring = x * x + y * y - 1.0;
-  return -(ring * ring * ring - x * x * y * y * y) * 0.16 * h;
+vec2 onBlade(vec2 uv) {
+  return stalked(uLeafStyle) ? vec2(uv.x, max(0.0, (uv.y - STALK) / (1.0 - STALK))) : uv;
 }
 
-float starOutline(vec2 q, float h, float lobes, float depth, float point) {
-  vec2 p = vec2(q.x / h, (q.y - 0.42) / 0.58);
+bool leafStyleIs(float index) {
+  return abs(uLeafStyle - index) < 0.5;
+}
+
+float cypressOutline(vec2 q, float h) {
+  float side = abs(q.x);
+  float reach = h * 0.98 * pow(max(0.0, sin(MASK_PI * pow(clamp(q.y, 0.0, 1.0), 0.7))), 0.6);
+  float sway = step(0.0, q.x);
+  float station = (q.y - side * 0.95) * 8.0 + 0.5 * sway;
+  float row = abs(fract(station) - 0.5) / 8.0;
+  float along = side / max(reach, 0.02);
+  float twigs = fract((side + 0.6 * (fract(station) - 0.5) / 8.0 * sign(fract(station) - 0.5)) * 21.0);
+  float limb = 0.016 * (1.0 - 0.5 * along) - row;
+  float shoots = min(0.05 * (1.1 - along) - row, (0.3 - abs(twigs - 0.5)) / 21.0);
+  return min(max(max(limb, shoots), 0.014 - side), reach - side);
+}
+
+float tuftCoverage(vec2 uv) {
+  vec2 p = vec2((uv.x - 0.5) * uLeafAspect, uv.y - 0.06);
+  float radius = length(p);
   float angle = atan(p.x, p.y);
-  float turn = angle * lobes / (2.0 * MASK_PI);
-  float lobe = 1.0 - 2.0 * abs(fract(turn + 0.5) - 0.5);
-  float tooth = 1.0 - 2.0 * abs(fract(turn * 3.0 + 0.5) - 0.5);
-  float reach = (1.0 - depth) + depth * pow(lobe, point) + 0.07 * tooth * lobe;
-  reach *= mix(1.0, 0.6, smoothstep(0.9, 2.6, abs(angle)));
-  reach = mix(reach, 0.16, smoothstep(2.35, 2.75, abs(angle)));
-  return max((reach - length(p)) * h * 0.7, petiole(q, 0.42));
+  float turn = angle * 15.0 + 0.35 * sin(angle * 31.0);
+  float cell = floor(turn);
+  float chance = fract(sin(cell * 12.9898) * 43758.5453);
+  float reach = mix(0.66, 0.93, chance) * (1.0 - 0.13 * abs(angle));
+  float gap = abs(fract(turn) - 0.5) / 15.0 * radius;
+  float width = 0.0125 * (1.0 - 0.4 * radius / reach);
+  float pixel = fwidth(uv.y) + 1e-5;
+  float needle = clamp((width - gap) / pixel + 0.5, 0.0, 1.0);
+  float blur = smoothstep(0.012, 0.04, pixel);
+  needle = mix(needle, clamp(0.34 / max(radius, 0.34), 0.0, 1.0) * 0.92, blur);
+  return needle * clamp((reach - radius) / pixel + 0.5, 0.0, 1.0) * step(abs(angle), 1.75);
 }
 
-float fanOutline(vec2 q) {
-  float radius = length(q);
-  float angle = atan(q.x, q.y);
-  float rim = 0.96 - 0.03 * cos(angle * 22.0) - 0.34 * exp(-angle * angle / 0.003);
-  return max(min(rim - radius, (0.85 - abs(angle)) * radius), petiole(q, 0.14));
-}
-
-float pinnae(vec2 q, float h, float pairs, float slim, float lean, float taper, float point) {
-  float across = abs(q.x) / h;
-  float span = mix(0.8, 0.94, taper);
-  float station = (q.y - 0.06) / span * pairs - across * lean;
-  float within = step(0.0, station) * step(station, pairs);
-  float reach = mix(1.0, pow(sin(MASK_PI * pow(clamp(q.y - across * lean * span / pairs, 0.0, 1.0), 0.55)), 0.7), taper);
-  float along = clamp(across / max(reach, 0.05), 0.0, 1.0);
-  float lens = pow(sin(MASK_PI * pow(along, 0.45)), 0.9);
-  float girth = mix(sqrt(max(0.0, 1.0 - (2.0 * along - 1.0) * (2.0 * along - 1.0))), lens, point);
-  float pair = within > 0.5 && across < reach ? girth - abs(fract(station) - 0.5) / slim : -1.0;
-  vec2 tip = vec2(q.x / (h * 0.42 * reach + 0.02), (q.y - 0.9) / 0.1);
-  float terminal = taper < 0.9 ? 1.0 - length(tip) : -1.0;
-  return max(max(pair, terminal) * h * 0.3, min(0.012 - abs(q.x), 0.92 - q.y));
+float fanCoverage(vec2 uv) {
+  vec2 p = vec2((uv.x - 0.5) * uLeafAspect, uv.y - 0.3);
+  float radius = length(p);
+  float angle = atan(p.x, p.y);
+  float turn = angle * 7.0;
+  float reach = 0.69 * (1.0 - 0.05 * angle * angle) * (0.95 + 0.05 * sin(floor(turn) * 7.3));
+  float gap = abs(fract(turn) - 0.5) / 7.0 * radius;
+  float width = radius * 0.074 * (1.0 - smoothstep(0.45, 1.0, radius / reach));
+  float blade = min(max(width - gap, 0.36 * reach - radius), reach - radius);
+  float edge = step(abs(angle), 2.3);
+  float stalk = min(0.018 - abs(p.x), 0.02 - p.y);
+  float pixel = fwidth(uv.y) + 1e-5;
+  return clamp(max(edge > 0.5 ? blade : -1.0, stalk) / pixel + 0.5, 0.0, 1.0);
 }
 
 float bladeOutline(vec2 q, float h, float style) {
   float t = clamp(q.y, 0.0, 1.0);
   float side = abs(q.x);
+  if (style < 4.5) return h * (style < 0.5 ? pow(sin(MASK_PI * pow(t, 0.8)), 0.9) : pow(sin(MASK_PI * pow(t, 0.7)), 0.75)) - side;
+  if (style > 5.5 && style < 6.5) return sqrt(max(0.0, 0.25 - (t - 0.5) * (t - 0.5))) * 0.96 - side;
+  if (style > 6.5 && style < 7.5) return starOutline(q, 0.5, 6.0, 0.78, 1.5);
+  if (style > 14.5 && style < 15.5) return h * pow(sin(MASK_PI * pow(0.04 + 0.94 * t, 0.8)), 0.42) - side;
   if (style < 5.5) {
     float lobes = 0.58 + 0.42 * abs(sin(MASK_PI * 4.5 * t + 0.4));
     return h * pow(sin(MASK_PI * pow(t, 0.85)), 0.5) * lobes * smoothstep(0.0, 0.1, t) - side;
@@ -76,6 +93,7 @@ float bladeOutline(vec2 q, float h, float style) {
     leaflets = max(leaflets, 0.25 - length(vec2(side, q.y) - hub - vec2(0.2, -0.08)));
     return max(leaflets, petiole(q, 0.56));
   }
+  if (style > 23.5) return cypressOutline(q, h);
   if (style > 20.5) return pinnae(q, h, 32.0, 0.4, 6.0, 0.55, 1.0);
   vec2 centre = vec2(q.x, q.y - 0.5);
   float notch = atan(side, 0.5 - q.y) - 0.13;
@@ -112,12 +130,67 @@ float sprayCoverage(vec2 uv, float load) {
   return max(max(blade, stem), fill) * ends;
 }
 
+float dice(float seed) {
+  return fract(sin(seed * 12.9898) * 43758.5453);
+}
+
+const float SPRIG_ANGLE = 0.9;
+
+vec2 onTwig(vec2 uv, float seed) {
+  float bend = 0.05 * sin(uv.y * 3.4 + seed * 6.3) * uv.y;
+  return vec2((uv.x - 0.5) * uSprig.y - bend, uv.y);
+}
+
+vec3 leafletAt(vec2 uv, float seed) {
+  if (uSprig.x <= 0.0) return vec3(uv, 0.0);
+  vec2 p = onTwig(uv, seed);
+  float share = uSprig.x;
+  float top = 1.0 - share * 0.98;
+  float side = step(0.0, p.x);
+  vec2 lean = vec2(sin(SPRIG_ANGLE), cos(SPRIG_ANGLE));
+  float gap = max(share * uLeafAspect * 0.8 / lean.x, share * 0.34);
+  float count = floor(top / gap);
+  float shift = (side - 0.5) * gap * 0.5 + 0.1 * gap;
+  float station = clamp(floor((p.y - abs(p.x) * lean.y / lean.x - shift) / gap + 0.5), 1.0, count);
+  float mark = station * 7.0 + side * 3.0 + seed * 91.0;
+  vec2 q = vec2(abs(p.x), p.y - station * gap - shift);
+  float tilt = 0.26 * (dice(mark + 1.7) - 0.5);
+  q = vec2(q.x * cos(tilt) - q.y * sin(tilt), q.x * sin(tilt) + q.y * cos(tilt));
+  float span = share * mix(0.72, 1.0, dice(mark)) * mix(1.0, 0.8, station * gap);
+  vec3 lateral = vec3((q.x * lean.y - q.y * lean.x) / (span * uLeafAspect) + 0.5, dot(q, lean) / span, mark);
+  vec2 last = vec2(p.x / (share * uLeafAspect) + 0.5, (p.y - top) / share);
+  return last.y > 0.0 && abs(last.x - 0.5) < 0.5 ? vec3(last, seed * 91.0) : lateral;
+}
+
+float twigOf(vec2 uv, float seed, float pixel) {
+  if (uSprig.x <= 0.0) return 0.0;
+  vec2 p = onTwig(uv, seed);
+  float width = 0.011 * (1.0 - 0.6 * uv.y);
+  return clamp((width - abs(p.x)) / max(pixel, 1e-4) + 0.5, 0.0, 1.0) * step(uv.y, 1.0 - uSprig.x * 0.9) * min(1.0, width * 2.0 / max(pixel, 1e-4));
+}
+
+float sprigCoverage(vec3 leaflet, float pixel) {
+  float h = uLeafAspect * 0.5;
+  float scale = pixel / uSprig.x;
+  vec2 q = vec2((leaflet.x - 0.5) * uLeafAspect, leaflet.y);
+  float inside = bladeOutline(vec2(q.x, onBlade(leaflet.xy).y), h, uLeafStyle);
+  if (stalked(uLeafStyle)) inside = max(leaflet.y < STALK ? -1.0 : inside, petiole(q, STALK + 0.03));
+  inside = min(inside, min(leaflet.y, min(1.0 - leaflet.y, h - abs(q.x))));
+  float crisp = clamp(inside / max(scale, 1e-4) + 0.5, 0.0, 1.0);
+  float soft = clamp(0.62 + 2.0 * inside, 0.0, 1.0);
+  return mix(crisp, soft, smoothstep(0.35, 0.9, scale));
+}
+
 float leafCoverage(vec2 uv, float load) {
-  if (uLeafStyle > 21.5) return sprayCoverage(uv, load);
-  bool shaped = (uLeafStyle > 4.5 && uLeafStyle < 5.5) || (uLeafStyle > 7.5 && uLeafStyle < 13.5) || uLeafStyle > 15.5;
+  if (leafStyleIs(22.0)) return sprayCoverage(uv, load);
+  if (leafStyleIs(23.0)) return tuftCoverage(uv);
+  if (leafStyleIs(26.0)) return fanCoverage(uv);
+  bool shaped = (uLeafStyle > 4.5 && uLeafStyle < 5.5) || (uLeafStyle > 7.5 && uLeafStyle < 13.5) || (uLeafStyle > 15.5 && uLeafStyle < 24.5);
   if (!shaped) return 1.0;
   float h = uLeafAspect * 0.5;
-  float inside = bladeOutline(vec2((uv.x - 0.5) * uLeafAspect, uv.y), h, uLeafStyle);
+  vec2 q = vec2((uv.x - 0.5) * uLeafAspect, uv.y);
+  float inside = bladeOutline(vec2(q.x, onBlade(uv).y), h, uLeafStyle);
+  if (stalked(uLeafStyle)) inside = max(uv.y < STALK ? -1.0 : inside, petiole(q, STALK + 0.03));
   return clamp(inside / max(fwidth(inside), 1e-5) + 0.5, 0.0, 1.0);
 }
 

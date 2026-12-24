@@ -2,7 +2,7 @@
 
 import { growthProgress, playGrowth, stopGrowth } from '@/scene/lifeClock';
 import { MOODS } from '@/scene/moods';
-import { VESSELS } from '@/store/studioSlice';
+import { VESSELS, WEATHERS } from '@/store/studioSlice';
 import { useBotanyStore } from '@/store/useBotanyStore';
 import { LIGHTING_MOODS, PARAMETER_RANGES, type NumericRange } from '@/types/botany';
 import { PaletteControls } from './PaletteControls';
@@ -21,7 +21,9 @@ const WIND_RANGES = {
 const SHADING_RANGE = { min: 0, max: 2.5, step: 0.01 } as const satisfies NumericRange;
 const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'] as const;
 
-const vesselOptions = VESSELS.map((vessel) => ({ value: vessel, label: vessel[0].toUpperCase() + vessel.slice(1) }));
+const title = (word: string) => word[0].toUpperCase() + word.slice(1);
+const vesselOptions = VESSELS.map((vessel) => ({ value: vessel, label: title(vessel) }));
+const weatherOptions = WEATHERS.map((weather) => ({ value: weather, label: title(weather) }));
 const moodOptions = LIGHTING_MOODS.map((mood) => ({ value: mood, label: MOODS[mood].label }));
 
 export function AtmosphereControls() {
@@ -77,6 +79,7 @@ export function AtmosphereControls() {
       <Section title="Stage">
         <Segmented label="Mood" value={mood} options={moodOptions} onChange={setMood} />
         <RangeField label="Daylight" value={stage.daylight} range={UNIT} onChange={(daylight) => setStage({ daylight })} />
+        <Segmented label="Weather" value={stage.weather} options={weatherOptions} onChange={(weather) => setStage({ weather })} />
         <Segmented label="Vessel" value={stage.vessel} options={vesselOptions} onChange={(vessel) => setStage({ vessel })} />
         <div className="flex gap-1.5">
           <Toggle label="Orbit" pressed={autoRotate} onToggle={toggleAutoRotate} hint="Slow camera turn (O)" />

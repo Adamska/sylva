@@ -1,6 +1,7 @@
 attribute float aBranchFactor;
 attribute float aBarkRoughness;
 attribute float aRule;
+attribute float aLimb;
 attribute float aShade;
 
 varying vec3 vWorldPosition;
@@ -16,9 +17,11 @@ void main() {
   float reveal = smoothstep(0.0, 0.12, uGrowth * 1.12 - aBranchFactor);
   float radius = aBarkRoughness * aBarkRoughness * uTrunkRadius;
   vec3 grown = position - normal * radius * (1.0 - reveal);
-  vec3 swayed = grown + windOffset(grown, aBranchFactor);
-  vec4 world = modelMatrix * vec4(swayed, 1.0);
-  vec3 worldNormal = normalize(mat3(modelMatrix) * normal);
+  vec3 facing = normal;
+  vec3 spare = normal;
+  carry(grown, facing, spare, aBranchFactor, aLimb);
+  vec4 world = modelMatrix * vec4(grown, 1.0);
+  vec3 worldNormal = normalize(mat3(modelMatrix) * facing);
 
   vWorldPosition = world.xyz;
   vWorldNormal = worldNormal;

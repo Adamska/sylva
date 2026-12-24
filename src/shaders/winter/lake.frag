@@ -34,13 +34,19 @@ void main() {
   float veins = skin.r + 0.7 * texture2D(uIceTile, uv + slide * 0.06).r + 0.5 * texture2D(uIceTile, uv + slide * 0.14).r + 0.35 * texture2D(uIceTile, uv + slide * 0.26).r;
   float bubbles = texture2D(uIceTile, uv * 1.7 + slide * 0.12).b;
   float swept = 0.52 * skin.a + 0.48 * broad.a;
-  float cover = smoothstep(0.55, 0.7, swept + 0.13 * smoothstep(9.0, 70.0, reach) + 0.55 * smoothstep(5.2, 3.3, reach) - 0.02);
+  float bank = smoothstep(5.0, 2.9, reach + 5.2 * (broad.a - 0.5) + 2.6 * (skin.a - 0.5));
+  float level = swept + 0.13 * smoothstep(9.0, 70.0, reach) + 0.42 * bank - 0.02;
+  float crisp = clamp(footprint * 1.6, 0.012, 0.075);
+  float cover = smoothstep(0.625 - crisp, 0.625 + crisp, level);
+  float brink = smoothstep(0.6, 0.625, level) * smoothstep(0.7, 0.63, level);
+  float shade = smoothstep(0.52, 0.625, level) * (1.0 - cover) * smoothstep(0.09, 0.02, footprint);
 
   SnowPatch snow = snowPatch(spot, UP, 0.34);
-  float sun = castShadow(0);
-  float rim = castShadow(1);
+  float sun = broadShadow(0, site, uKeyDirection);
+  float rim = broadShadow(1, site, uBackDirection);
+  float powder = smoothstep(0.36, 0.66, level + 0.05 * (snow.grain - 0.5)) * smoothstep(9.0, 3.4, reach) * 0.55;
   vec3 frost = vec3(0.0);
-  if (cover > 0.004) frost = shadeSnow(snow, site, viewDirection, footprint, sun, rim, 0.9);
+  if (max(cover, powder) > 0.004) frost = shadeSnow(snow, site, viewDirection, footprint, sun, rim, 0.9) * (1.0 + 0.22 * brink);
 
   vec2 tilt = (texture2D(uSnowTile, spot * 0.13).rg - 0.5) * 0.022 + (skin.a - 0.5) * 0.006;
   vec3 ice = vec3(0.0);
@@ -64,7 +70,7 @@ void main() {
     ice += uBackColor * min(glossyLobe(normal, viewDirection, uMoonDirection, 0.2, 0.04), 1.5) * 0.3;
   }
 
-  vec3 color = mix(ice, frost, cover);
+  vec3 color = mix(ice * (1.0 - 0.5 * shade), frost, max(cover, powder));
   vec3 veil = firmament(normalize(vec3(-viewDirection.x, 0.02, -viewDirection.z))) * 0.72;
   color = mix(color, veil, 1.0 - exp(-max(reach - 8.0, 0.0) * 0.0085));
   gl_FragColor = vec4(color, 1.0 - smoothstep(105.0, 165.0, reach));

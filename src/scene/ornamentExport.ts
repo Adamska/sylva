@@ -1,8 +1,9 @@
 import { BufferAttribute, BufferGeometry, Color, Group, Mesh, MeshStandardMaterial } from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { ExportTrim } from '@/engine/exportScene';
-import { baubleShape, beadShape, cable, starShape } from './ornamentKit';
-import { FINISH, layOutOrnaments, type Batch } from './ornamentLayout';
+import { FINISH, type Batch } from './ornamentBatch';
+import { layOutOrnaments } from './ornamentLayout';
+import { baubleShape, beadShape, cable, lampShape, starShape } from './ornamentShapes';
 import type { DisplayedSpecimen } from './studioBridge';
 
 const FITTING = -1;
@@ -89,7 +90,8 @@ export function bakeOrnaments(specimen: DisplayedSpecimen): ExportTrim | null {
   };
 
   stamp(layout.baubles, baubleShape(BAUBLE_SIDES));
-  stamp(layout.small, beadShape(BEAD_SIDES));
+  stamp(layout.lamps, lampShape(BEAD_SIDES));
+  stamp(layout.beads, beadShape(BEAD_SIDES));
   stamp(layout.star, starShape());
 
   const wire = cable(layout.wire);

@@ -10,11 +10,14 @@ import { isFestive } from '@/types/botany';
 import { BACK_LIGHT } from './LightShafts';
 import { stepLife } from './lifeClock';
 import { liveMood, stepMood } from './liveMood';
+import { stepWeather } from './liveWeather';
 import { MOODS } from './moods';
 import { AMBIENCE_GROUP } from './studioBridge';
 import { Pedestal } from './Pedestal';
+import { Rainfall } from './Rainfall';
 import { WinterScene } from './winter/WinterScene';
 
+const BEHIND_ALL = 4;
 const key = new Vector3();
 
 function createBackdrop(): ShaderMaterial {
@@ -22,7 +25,6 @@ function createBackdrop(): ShaderMaterial {
     vertexShader: backdropVertex,
     fragmentShader: backdropFragment,
     uniforms: { uBase: { value: new Color() }, uHalo: { value: new Color() }, uGlow: { value: new Vector3(0, 0, -1) }, uAspect: { value: 1 }, uHaze: { value: 0.6 } },
-    depthTest: false,
     depthWrite: false,
   });
 }
@@ -36,12 +38,14 @@ export function StudioStage() {
   const sky = useRef<HemisphereLight>(null);
   const keyLight = useRef<DirectionalLight>(null);
   const backLight = useRef<DirectionalLight>(null);
+  const turn = useRef(0);
 
   useEffect(() => () => backdrop.dispose(), [backdrop]);
 
   useFrame(({ size }, delta) => {
     const { species, stage, shading } = useBotanyStore.getState();
     stepLife(Math.min(delta, 0.1));
+    stepWeather(isFestive(species.form) ? 'clear' : stage.weather, Math.min(delta, 0.1));
     stepMood(MOODS[species.mood], stage.daylight, Math.min(delta, 0.1));
     const { uniforms } = backdrop;
     uniforms.uBase.value.copy(liveMood.backdrop);
@@ -59,12 +63,17 @@ export function StudioStage() {
     backLight.current.color.copy(liveMood.backColor);
     backLight.current.intensity = liveMood.backIntensity * liveMood.exposure * 0.45;
     backLight.current.position.set(...liveMood.backPosition);
+    turn.current = 1 - turn.current;
+    [keyLight.current.shadow, backLight.current.shadow].forEach((shadow, slot) => {
+      shadow.autoUpdate = !lite;
+      shadow.needsUpdate ||= lite && (slot === turn.current || !shadow.map);
+    });
   });
 
   return (
     <>
       {!festive && (
-        <mesh name={AMBIENCE_GROUP} material={backdrop} renderOrder={-10} frustumCulled={false} dispose={null}>
+        <mesh name={AMBIENCE_GROUP} material={backdrop} renderOrder={BEHIND_ALL} frustumCulled={false} dispose={null}>
           <planeGeometry args={[2, 2]} />
         </mesh>
       )}
@@ -76,6 +85,7 @@ export function StudioStage() {
         <orthographicCamera attach="shadow-camera" args={[-reach, reach, reach + 1.5, -reach * 0.7, 0.5, 30]} />
       </directionalLight>
       {festive ? <WinterScene /> : <Pedestal mood={mood} />}
+      {!festive && <Rainfall />}
     </>
   );
 }

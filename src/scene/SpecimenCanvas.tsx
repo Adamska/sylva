@@ -3,9 +3,9 @@
 import { OrbitControls } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import { Bloom, DepthOfField, EffectComposer, Noise, ToneMapping, Vignette } from '@react-three/postprocessing';
-import { BlendFunction, RenderPass, ToneMappingMode } from 'postprocessing';
+import { BlendFunction, RenderPass, ToneMappingMode, type EffectComposer as Composer } from 'postprocessing';
 import { useEffect, useState } from 'react';
-import type { Camera, Scene } from 'three';
+import { RGBFormat, type Camera, type Scene } from 'three';
 import { fitScale } from '@/engine/stage';
 import { useBotanyStore } from '@/store/useBotanyStore';
 import { isFestive } from '@/types/botany';
@@ -30,6 +30,14 @@ function createScenePass(scene: Scene, camera: Camera): RenderPass {
   const pass = new RenderPass(scene, camera);
   pass.clearPass.enabled = false;
   return pass;
+}
+
+function slimBuffers(composer: Composer | null): void {
+  if (!composer) return;
+  for (const { texture } of [composer.inputBuffer, composer.outputBuffer]) {
+    texture.format = RGBFormat;
+    texture.internalFormat = 'R11F_G11F_B10F';
+  }
 }
 
 export default function SpecimenCanvas() {
@@ -76,7 +84,7 @@ export default function SpecimenCanvas() {
         autoRotate={autoRotate}
         autoRotateSpeed={0.45}
       />
-      <EffectComposer renderPass={createScenePass} multisampling={depthOfField > 0 ? 0 : lite ? LITE_SAMPLES : MSAA_SAMPLES}>
+      <EffectComposer ref={slimBuffers} renderPass={createScenePass} multisampling={depthOfField > 0 ? 0 : lite ? LITE_SAMPLES : MSAA_SAMPLES}>
         {lite ? <></> : <LightShafts />}
         {depthOfField > 0 ? <DepthOfField target={[0, focusHeight, 0]} worldFocusRange={focusRange} bokehScale={depthOfField * 3} /> : <></>}
         <Bloom mipmapBlur intensity={bloom} luminanceThreshold={0.82} luminanceSmoothing={0.3} radius={0.72} />
