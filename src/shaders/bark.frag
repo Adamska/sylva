@@ -182,6 +182,7 @@ void main() {
   light += (uLamp * 0.42 + uSkyColor * 1.1 + uKeyColor * 0.12) * hearthside * smoothstep(1.0, 0.0, vWorldPosition.y) * (0.75 - 0.25 * normal.y);
   light += uKeyColor * wrappedDiffuse(normal, uKeyDirection, 0.2) * sun;
   light += uBackColor * wrappedDiffuse(normal, uBackDirection, 0.15) * fill;
+  light += softbox(normal, viewDirection, sky);
   vec3 color = albedo * light * cavity * grounding;
 
   float roughness = cracked ? mix(0.55, 0.8, age) : clamp(0.62 - sheen * 1.6, 0.25, 0.7);

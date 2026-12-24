@@ -105,6 +105,7 @@ void main() {
   vec3 light = ambientLight(normal, foot);
   light += uKeyColor * wrappedDiffuse(normal, uKeyDirection, mix(0.08, 0.4, mossCover)) * sun;
   light += uBackColor * wrappedDiffuse(normal, uBackDirection, 0.15) * rim;
+  light += softbox(normal, viewDirection, foot) * 0.6;
   vec3 color = albedo * light * hollow * foot;
 
   float nap = fresnelTerm(normal, viewDirection, 3.0) * mossCover;

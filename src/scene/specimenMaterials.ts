@@ -77,7 +77,19 @@ export function createSpecimenMaterials(): SpecimenMaterials {
   return { uniforms, bark, foliage, barkDepth, foliageDepth, dispose: () => materials.forEach((material) => material.dispose()) };
 }
 
-export function applyPalette(uniforms: SpecimenUniforms, palette: Palette): void {
+const LUMA = [0.2126, 0.7152, 0.0722] as const;
+const MIDDLE_GREEN = 0.15;
+const MOST_LIFT = 1.5;
+const VIVID = 0.42;
+const brightness = ({ r, g, b }: Color) => Math.max(r * LUMA[0] + g * LUMA[1] + b * LUMA[2], VIVID * Math.max(r, g, b));
+
+function meterLeaves({ uLeafDeep, uLeafBright, uSubsurface }: SpecimenUniforms): void {
+  const middle = 0.55 * brightness(uLeafDeep.value) + 0.45 * brightness(uLeafBright.value);
+  const lift = Math.min(MOST_LIFT, Math.max(1, Math.sqrt(MIDDLE_GREEN / Math.max(middle, 0.001))));
+  for (const { value } of [uLeafDeep, uLeafBright, uSubsurface]) value.multiplyScalar(lift);
+}
+
+export function applyPalette(uniforms: SpecimenUniforms, palette: Palette, metered: boolean): void {
   uniforms.uBarkDark.value.set(palette.barkDark);
   uniforms.uBarkLight.value.set(palette.barkLight);
   uniforms.uLeafDeep.value.set(palette.leafDeep);
@@ -87,6 +99,7 @@ export function applyPalette(uniforms: SpecimenUniforms, palette: Palette): void
   uniforms.uOrganCore.value.set(palette.organCore);
   uniforms.uGlowColor.value.set(palette.leafBright).lerp(uniforms.uSubsurface.value, 0.25);
   uniforms.uGlow.value = palette.glow;
+  if (metered && palette.glow === 0) meterLeaves(uniforms);
 }
 
 const DEFAULT_GLOSS = 0.5;
@@ -129,7 +142,9 @@ export function applyForm(uniforms: SpecimenUniforms, form: PlantForm, height: n
   uniforms.uOrganSize.value = form.organSize;
 }
 
-export function applyMood(uniforms: LightUniforms, mood: MoodLights<Color | string>): void {
+const SOFTBOX = new Color(1, 1, 1);
+
+export function applyMood(uniforms: LightUniforms, mood: MoodLights<Color | string>, fill = 1): void {
   uniforms.uKeyDirection.value.set(...mood.keyPosition).normalize();
   uniforms.uKeyColor.value.set(mood.keyColor).multiplyScalar(mood.keyIntensity * mood.exposure);
   uniforms.uBackDirection.value.set(...mood.backPosition).normalize();
@@ -137,6 +152,7 @@ export function applyMood(uniforms: LightUniforms, mood: MoodLights<Color | stri
   uniforms.uSkyColor.value.set(mood.skyColor).multiplyScalar(mood.exposure);
   uniforms.uGroundColor.value.set(mood.groundColor).multiplyScalar(mood.exposure);
   uniforms.uRimColor.value.set(mood.rimColor);
+  uniforms.uFillColor.value.set(mood.keyColor).lerp(SOFTBOX, 0.4).multiplyScalar(mood.fill * mood.exposure * fill);
 }
 
 const ramp = (from: number, to: number, value: number) => {

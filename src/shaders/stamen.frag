@@ -14,6 +14,7 @@ void main() {
   float rim = mix(0.4, 1.0, castShadow(1));
   vec3 light = ambientLight(normal, vPollen.z);
   light += uKeyColor * wrappedDiffuse(normal, uKeyDirection, 0.5) * sun + uBackColor * wrappedDiffuse(normal, uBackDirection, 0.5) * rim;
+  light += softbox(normal, viewDirection, vPollen.z);
   vec3 color = albedo * light * mix(0.6, 1.0, smoothstep(0.0, 0.25, vPollen.y));
   color += uKeyColor * glossyLobe(normal, viewDirection, uKeyDirection, 0.45, 0.04) * sun * 0.6;
   gl_FragColor = vec4(color, 1.0);

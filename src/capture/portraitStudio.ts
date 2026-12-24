@@ -52,10 +52,10 @@ export function renderPortrait(gl: WebGLRenderer, request: PortraitRequest): HTM
   const { species, stats, width, height } = request;
   const { uniforms } = materials;
 
-  applyPalette(uniforms, species.palette);
+  applyPalette(uniforms, species.palette, !isFestive(species.form));
   if (isFestive(species.form)) for (const { value } of [uniforms.uLeafDeep, uniforms.uLeafBright, uniforms.uSubsurface]) value.multiplyScalar(NIGHT_GREENS);
   applyForm(uniforms, species.form, stats.height);
-  applyMood(uniforms, MOODS[request.mood ?? species.mood]);
+  applyMood(uniforms, MOODS[request.mood ?? species.mood], isFestive(species.form) ? 0 : 1);
   uniforms.uWindStrength.value = 0;
   uniforms.uFlutter.value = 0;
   uniforms.uGrowth.value = 1;

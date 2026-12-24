@@ -8,12 +8,14 @@ export interface LiveMood extends MoodLights<Color> {
 }
 
 const TINTS = ['backdrop', 'halo', 'keyColor', 'backColor', 'skyColor', 'groundColor', 'rimColor'] as const;
-const LEVELS = ['keyIntensity', 'backIntensity', 'exposure', 'aurora'] as const;
+const LEVELS = ['keyIntensity', 'backIntensity', 'exposure', 'fill', 'aurora'] as const;
 const SETTLE_SECONDS = 0.55;
 const LOWEST_SUN = 0.14;
 const HIGHEST_SUN = 1.45;
 const EMBER = new Color('#ff7a2e');
 const NOON = new Color('#ffffff');
+const TURN_SECONDS = 0.3;
+export const FACING = 0.543;
 
 function create(preset: MoodPreset): LiveMood {
   return {
@@ -29,12 +31,14 @@ function create(preset: MoodPreset): LiveMood {
     groundColor: new Color(preset.groundColor),
     rimColor: new Color(preset.rimColor),
     exposure: preset.exposure,
+    fill: preset.fill,
     aurora: preset.aurora,
   };
 }
 
 const goal = create(MOODS.goldenHour);
-export const liveMood = create(MOODS.goldenHour);
+const base = { key: [...MOODS.goldenHour.keyPosition] as Triple, back: [...MOODS.goldenHour.backPosition] as Triple };
+export const liveMood = { ...create(MOODS.goldenHour), turn: 0 };
 let primed = false;
 
 function aim(target: MoodPreset, daylight: number): void {
@@ -48,6 +52,7 @@ function aim(target: MoodPreset, daylight: number): void {
   goal.keyIntensity = target.keyIntensity * (1 + 0.2 * high - 0.3 * low);
   goal.backIntensity = target.backIntensity * (1 + 0.25 * low);
   goal.exposure = target.exposure;
+  goal.fill = target.fill;
   goal.aurora = target.aurora;
 
   const [x, y, z] = target.keyPosition;
@@ -64,14 +69,26 @@ export function cutMood(): void {
   primed = false;
 }
 
-export function stepMood(target: MoodPreset, daylight: number, delta: number): void {
+function swivel(from: Triple, turn: number, to: Triple): void {
+  const cos = Math.cos(turn);
+  const sin = Math.sin(turn);
+  to[0] = from[0] * cos + from[2] * sin;
+  to[1] = from[1];
+  to[2] = from[2] * cos - from[0] * sin;
+}
+
+export function stepMood(target: MoodPreset, daylight: number, turn: number, delta: number): void {
   aim(target, daylight);
   const blend = primed ? 1 - Math.exp(-delta / SETTLE_SECONDS) : 1;
+  const gap = turn - liveMood.turn;
+  liveMood.turn += Math.atan2(Math.sin(gap), Math.cos(gap)) * (primed ? 1 - Math.exp(-delta / TURN_SECONDS) : 1);
   primed = true;
   for (const tint of TINTS) liveMood[tint].lerp(goal[tint], blend);
   for (const level of LEVELS) liveMood[level] += (goal[level] - liveMood[level]) * blend;
   for (let axis = 0; axis < 3; axis++) {
-    liveMood.keyPosition[axis] += (goal.keyPosition[axis] - liveMood.keyPosition[axis]) * blend;
-    liveMood.backPosition[axis] += (goal.backPosition[axis] - liveMood.backPosition[axis]) * blend;
+    base.key[axis] += (goal.keyPosition[axis] - base.key[axis]) * blend;
+    base.back[axis] += (goal.backPosition[axis] - base.back[axis]) * blend;
   }
+  swivel(base.key, liveMood.turn, liveMood.keyPosition);
+  swivel(base.back, liveMood.turn, liveMood.backPosition);
 }

@@ -12,6 +12,7 @@ export function createLightUniforms() {
     uSkyColor: { value: new Color() },
     uGroundColor: { value: new Color() },
     uRimColor: { value: new Color() },
+    uFillColor: { value: new Color() },
   };
 }
 

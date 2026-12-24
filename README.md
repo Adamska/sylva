@@ -212,7 +212,7 @@ All sources live in `src/shaders` and are imported as text.
 | `shafts.frag` `shaftBlend.frag` | Light shafts: a quarter-resolution march through the back light's shadow map, added in the post-processing pass |
 | `backdrop.*` `resolve.frag` | Backdrop with a misty horizon and two distant treelines fixed in world space, and tone mapping for off-screen captures |
 
-Light directions and colours come from the selected mood in `src/scene/moods.ts`, which also drives the Three.js lights on the plinth and the environment the stone and brass reflect, so all three agree.
+Light directions and colours come from the selected mood in `src/scene/moods.ts`, which also drives the Three.js lights on the plinth and the environment the stone and brass reflect, so all three agree. The whole rig follows the camera with a short delay, like a photographer walking around the subject with the lamps, and a soft fill beside the lens keeps bark and inner foliage readable from every side. The winter scene keeps its own fixed lights.
 
 ### Wind
 

@@ -12,6 +12,7 @@ uniform vec3 uBackColor;
 uniform vec3 uSkyColor;
 uniform vec3 uGroundColor;
 uniform vec3 uRimColor;
+uniform vec3 uFillColor;
 uniform float uHighlightRule;
 uniform float uHighlight;
 uniform vec3 uLamp;
@@ -51,6 +52,12 @@ vec3 skyRadiance(vec3 direction) {
 
 float wrappedDiffuse(vec3 normal, vec3 lightDirection, float wrap) {
   return DIFFUSE_SCALE * max((dot(normal, lightDirection) + wrap) / (1.0 + wrap), 0.0);
+}
+
+vec3 softbox(vec3 normal, vec3 viewDirection, float sky) {
+  vec3 side = vec3(-viewDirection.z, 0.0, viewDirection.x);
+  vec3 toward = normalize(viewDirection + vec3(0.0, 0.6, 0.0) + side * 0.55);
+  return uFillColor * wrappedDiffuse(normal, toward, 0.35) * mix(0.3, 1.0, sky);
 }
 
 float fresnelTerm(vec3 normal, vec3 viewDirection, float power) {

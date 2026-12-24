@@ -170,12 +170,14 @@ void main() {
   light += uLamp * lampGlow(trim) * mix(0.8, 0.3, pad);
   light += uKeyColor * wrappedDiffuse(normal, uKeyDirection, 0.3) * sun;
   light += uBackColor * wrappedDiffuse(normal, uBackDirection, 0.2) * fill;
-  vec3 color = albedo * light * seat;
+  light += softbox(normal, viewDirection, sky) * open;
+  float pale = 1.0 - 0.5 * organness * smoothstep(0.25, 0.75, dot(albedo, LUMA));
+  vec3 color = albedo * light * seat * pale;
 
   float thinness = (1.0 - veins * mix(0.6, 0.82, natural * leafness)) * (1.0 - 0.4 * web) * mix(0.8, 1.15, margin) * (1.0 - 0.85 * wear.brown) * (1.0 - 0.7 * stalk);
   vec3 through = uKeyColor * transmittedLight(facing, viewDirection, uKeyDirection) * sun;
   through += uBackColor * transmittedLight(facing, viewDirection, uBackDirection) * fill;
-  color += scatterTint * through * thinness * uTranslucency * (1.0 - heart - fruit) * (1.0 - snow);
+  color += scatterTint * through * thinness * uTranslucency * pale * (1.0 - heart - fruit) * (1.0 - snow);
 
   float waxy = mix(mix(0.2, 1.0, upper) * (1.0 - vTurn * 0.5), 0.35, organness);
   float roughness = clamp(mix(mix(0.62, 0.26, uLeafGloss), mix(0.55, 0.3, fruit * (1.0 - scaled)), organness) + (vPhase - 0.5) * 0.1 - 0.2 * uDamp - 0.4 * beads.body, 0.16, 0.9);

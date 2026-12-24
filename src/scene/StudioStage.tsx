@@ -9,7 +9,7 @@ import { useBotanyStore } from '@/store/useBotanyStore';
 import { isFestive } from '@/types/botany';
 import { BACK_LIGHT } from './LightShafts';
 import { stepLife } from './lifeClock';
-import { liveMood, stepMood } from './liveMood';
+import { FACING, liveMood, stepMood } from './liveMood';
 import { stepWeather } from './liveWeather';
 import { MOODS } from './moods';
 import { AMBIENCE_GROUP } from './studioBridge';
@@ -46,13 +46,14 @@ export function StudioStage() {
     if (!winter) curtain.busy = false;
   }, [winter]);
 
-  useFrame(({ size }, delta) => {
+  useFrame(({ size, camera, scene }, delta) => {
     const state = useBotanyStore.getState();
     const { species, stage, shading } = state;
     const wintry = isWinter(state);
     stepLife(Math.min(delta, 0.1));
     stepWeather(wintry ? 'clear' : stage.weather, Math.min(delta, 0.1));
-    if (wintry === isFestive(species.form)) stepMood(MOODS[species.mood], stage.daylight, Math.min(delta, 0.1));
+    if (wintry === isFestive(species.form)) stepMood(MOODS[species.mood], stage.daylight, wintry ? 0 : Math.atan2(camera.position.x, camera.position.z) - FACING, Math.min(delta, 0.1));
+    scene.environmentRotation.y = liveMood.turn;
     const { uniforms } = backdrop;
     uniforms.uBase.value.copy(liveMood.backdrop);
     uniforms.uHalo.value.copy(liveMood.halo);

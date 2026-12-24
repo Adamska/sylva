@@ -94,7 +94,7 @@ export function BotanicalSpecimen() {
   }, [growthCycle]);
 
   useEffect(() => {
-    if (!motion.current.retracting) applyPalette(materials.uniforms, palette);
+    if (!motion.current.retracting) applyPalette(materials.uniforms, palette, !isFestive(useBotanyStore.getState().species.form));
   }, [materials, palette]);
 
   const prune = (event: ThreeEvent<MouseEvent>) => {
@@ -132,13 +132,13 @@ export function BotanicalSpecimen() {
       group.current.scale.setScalar(fitScale(next.stats));
       uniforms.uSpecimenHeight.value = next.stats.height;
       uniforms.uTrunkRadius.value = next.trunkRadius;
-      applyPalette(uniforms, species.palette);
+      applyPalette(uniforms, species.palette, !isFestive(species.form));
       applyForm(uniforms, next.form, next.stats.height);
       field.plant(0, next.limbs ?? null, next.form, next.stats.height, CENTRE);
     }
 
     if (group.current) order.current?.track(state.camera, group.current, state.clock.elapsedTime);
-    applyMood(uniforms, liveMood);
+    applyMood(uniforms, liveMood, isWinter(useBotanyStore.getState()) ? 0 : 1);
     current.windClock += step * wind.speed;
     uniforms.uTime.value = state.clock.elapsedTime;
     uniforms.uWindTime.value = current.windClock;
