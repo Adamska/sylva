@@ -50,7 +50,7 @@ The atelier opens on the decorated Christmas tree; every other plant is one sear
 
 ### Finding a plant
 
-- **Catalogue.** The first tile of the shelf, or `C`, opens 473 ready-made species under their botanical names, in nine groups: trees, conifers, orchard, tropical, shrubs, flowers, wild, kitchen and arid, plus the five featured specimens. Each one is drawn as a thumbnail the first time it scrolls into view. Search by name in English or French, filter by group, and click a card to grow it at once.
+- **Catalogue.** The first tile of the shelf, or `C`, opens 473 ready-made species under their botanical names, in nine groups: trees, conifers, orchard, tropical, shrubs, flowers, wild, kitchen and arid, plus the five featured specimens. Species are described in real units (height, crown width, trunk girth, leaf and flower size) taken from their botanical descriptions, so a fig leaf, an apple or a trunk keeps its true share of the plant. Each one is drawn as a thumbnail the first time it scrolls into view. Search by name in English or French, filter by group, and click a card to grow it at once.
 - **Herbarium.** The shelf at the top of the inspector shows the five featured species as rendered thumbnails. **Save** adds the current specimen to your own collection, which is kept in the browser.
 - **Species bar.** Describe a plant such as `crimson weeping cherry at midnight`, or name a flower: `pink tulips at dawn`, `giant sunflower at sunset`, `wild red poppies`. Descriptions can be written in English or French (`tulipe noire`, `vieux chêne tordu`), and near misses such as `crysanthemes` are still recognised. Focusing the empty field offers suggestions and your recent descriptions; the arrow keys step through history. While you type, matching catalogue species appear as chips. A description made only of words the catalogue understands (a name plus colour, size, mood and similar words) grows immediately and never reaches the language model; anything richer is sent to it with the matched species as a reference. While the language model composes a grammar, a staged indicator names what it is working on.
 - **Evolve.** Six rendered variants of the current specimen appear with a short description of how each differs. Pick one and it becomes the parent of the next six. This explores a species without reading a single rule.
@@ -59,15 +59,15 @@ The atelier opens on the decorated Christmas tree; every other plant is one sear
 ### Shaping it
 
 - **Grammar.** The axiom and rules are multi-line, colour-coded fields. Unbalanced brackets are flagged as you type, and **Alphabet** opens a legend. Hover or focus a rule and the growth it produced lights up in the scene while the rest dims.
-- **Form.** Trunk radius, length decay, angular jitter, a bark style (furrowed, plated, smooth, papery, banded, ringed, flaky, fibrous, ribbed or jointed), one of 23 leaf shapes from needles and fir sprays to oak, maple, ginkgo, compound, frond, palm and monstera leaves, and the flower or fruit drawn by `K`: 22 flowers from blossom to iris, lotus, protea and passionflower, and six fruits (berry, egg, pod, cone, spike and cluster). Leaf outlines are cut in the shader; glTF and USDZ exports carry the same outline as an alpha-masked texture on a separate `Leaves` mesh. Stems thinner than a trunk stay smooth and green, and leaves that would poke into a flower head are shortened.
+- **Form.** Trunk radius, length decay, angular jitter, a bark style (furrowed, plated, smooth, papery, banded, ringed, flaky, fibrous, ribbed or jointed), one of 28 leaf shapes from needles and fir sprays to oak, maple, ginkgo, compound, frond, palm and monstera leaves, and the flower or fruit drawn by `K`: 27 flowers from blossom to iris, lotus, protea, passionflower and pitcher, four inflorescences (a plume of many florets for lavender and lilac, globe, corymb and tassel), and six fruits (berry, egg, pod, cone, spike and cluster). Leaf outlines are cut in the shader; glTF and USDZ exports carry the same outline as an alpha-masked texture on a separate `Leaves` mesh. Stems thinner than a trunk stay smooth and green, and leaves that would poke into a flower head are shortened.
 - **Life.** **Age** scrubs the plant from seed to maturity, and **Grow from seed** (`T`) replays the growth as a fourteen second time-lapse while the camera pulls back; the Age slider follows the playback, and dragging it or pressing the button again stops the plant at that age. **Season** runs from spring buds through summer to autumn colour, falling leaves and bare winter wood under snow. Flowers open from closed buds, blossoms appear in spring, flowers last into late summer, and fruit follows, turning from green to its ripe colour.
 - **Palette.** Seven colour swatches, including the petals and the heart of the flower, plus bioluminescence.
 - **Form** also sets the ground the plant grows from: moss, sand, rockery, a pond or a carpet of needles. Catalogue species come with the right one.
-- **Wind** and **Stage.** Strength, tempo, turbulence and heading; lighting mood, daylight (the height and warmth of the key light), leaf translucency, bark relief, bloom, haze and depth of field, which focuses on the plant and blurs what lies behind it. **Vessel** swaps the stone plinth for a terracotta pot, a glazed bonsai tray or a glass cloche sized to the plant. **Grove** grows four siblings from other seeds to show natural variation.
-- **Hands on.** Moving the pointer through the crown stirs the leaves near it like a breath, and a quick pass by the trunk brings down petals or leaves. Hold `Shift` and drag to pull a branch and let it spring back. `Alt` + click on a branch prunes it with everything it carries; `B` regrows the plant.
+- **Wind** and **Stage.** Strength, tempo, turbulence and heading; lighting mood, daylight (the height and warmth of the key light), leaf translucency, bark relief, bloom, haze and depth of field, which focuses on the plant and blurs what lies behind it. Wind strength follows a curve from still air through a light breeze (0.55, the default) and a moderate one (1) to a near gale (2). **Weather** adds dew, rain or frost: beads on leaves and petals, wet bark and puddles, or rime along the edges. **Vessel** swaps the stone plinth for a terracotta pot, a glazed bonsai tray or a glass cloche sized to the plant. **Grove** grows four siblings from other seeds to show natural variation.
+- **Hands on.** `Alt` + click on a branch prunes it with everything it carries; `B` regrows the plant.
 - **Presentation** (`P`) hides the interface and directs the camera through four shots (the whole plant, a low pass along the trunk, the crown, a high view) while a year goes by every minute.
 - **Visitors.** Butterflies travel between open flowers by day, and fireflies drift around the plant in the Moon and Abyss moods.
-- **The Christmas tree.** `christmas tree` (or `sapin de noël`) grows a Nordmann fir dressed with glass baubles, a string of warm white lights, a bead garland and a star, hung one by one from the lowest boughs to the tip before the lights come on. It is the only plant that wears decorations, and it brings its own stage: a snowy rise with wrapped presents on a frozen lake that mirrors the tree, a fir forest and moonlit mountains, moving northern lights and falling snow. The trim sways with the branches it hangs from, lights the needles and the snow around it and is included in thumbnails, plates and exports. It is put on once the tree is fully grown, and the fir stays green whatever the season. The matching **Aurora** mood works on every plant.
+- **The Christmas tree.** `christmas tree` (or `sapin de noël`) grows a Nordmann fir dressed with glass baubles, a string of warm white lights, a bead garland and a star, hung one by one from the lowest boughs to the tip before the lights come on. It is the only plant that wears decorations, and it brings its own stage: a snowy rise with wrapped presents on a frozen lake that mirrors the tree, a fir forest and moonlit mountains, moving northern lights and falling snow. The baubles hang from real twigs on visible hooks, weigh the boughs down and mirror each other, the needles and the sky. Each bulb lights the needles around it, snow rests along the upper sprays, footprints lead to the presents, and the flat sprays turn into modelled needles when the camera comes close. The trim sways with its branches and is included in thumbnails, plates and exports. It is put on once the tree is fully grown, and the fir stays green whatever the season. The matching **Aurora** mood works on every plant.
 
 Every change to the species is undoable. **Link** copies a URL that carries the whole species; pasted into a chat or a social post, it unfurls with a drawing of that plant from `/api/preview`.
 
@@ -85,7 +85,6 @@ Every change to the species is undoable. **Link** copies a URL that carries the 
 | `O` `G` `P` | Orbit, grove, presentation mode |
 | `T` | Grow from seed |
 | `B` | Regrow pruned branches |
-| `Shift` + drag | Pull a branch |
 | `Alt` + click | Prune a branch |
 | `E` | Export binary glTF |
 | `Cmd/Ctrl + Z`, `Shift + Cmd/Ctrl + Z` | Undo, redo |
@@ -100,7 +99,7 @@ Presentation mode hides the interface, orbits slowly and cycles through the spec
 | Binary glTF | `Bark` and `Foliage` meshes with positions, normals, UVs, baked colour in `COLOR_0` and wind weights in `COLOR_1` (R branch flex, G leaf sway, B phase) |
 | glTF with detail levels | The same at three densities, named `_LOD0` to `_LOD2` for engine import |
 | USDZ | A lighter mesh with vertex colours and duplicated back faces for leaves |
-| Transparent PNG | The current view at 3000 pixels on the long edge, with the plinth and without backdrop, floor or haze |
+| Transparent PNG | The current view at 3000 pixels on the long edge, with its plinth or pot when it has one, and without floor or haze |
 | Scene still | The stage exactly as shown, with light shafts, bloom and grading, at the canvas resolution |
 | Turntable video | An eight second full rotation of the live canvas |
 | Botanical plate | A 2400 by 3200 poster with a studio-lit portrait, the grammar, parameters and palette |
@@ -174,7 +173,7 @@ Custom and generated grammars cannot stall the browser. Expansion stops before a
 Meshes are built in a web worker and transferred to the main thread, so the interface stays responsive while a grammar grows. The whole specimen is two draw calls, plus two in each of the two shadow passes and two in the floor reflection.
 
 - **Bark** is one indexed geometry. Consecutive segments share rings, the reference frame is parallel-transported along each limb to avoid twist, side counts fall from sixteen on the trunk to three on twigs (fewer at reduced detail levels), and tips are capped. Thick limbs are cut into several rings so they taper along a curve, swell into a collar where they leave their parent and carry slight lumps. Woody trunks with a bare foot flare into buttresses and send five roots into the mound. Attributes: `position`, `normal`, `uv`, `aBranchFactor` (0 at the root to 1 at flexible tips), `aBarkRoughness`, `aShade` and `aRule`.
-- **Foliage** is one indexed geometry of curved, folded blades, flowers built from whorls of cupped, curling petals around an optional disc, and berries. Petal outlines (rounded, notched, pointed, ruffled and others) are cut in the fragment shader from a per-vertex `aCut` id, like leaf outlines; exports rebuild the plant with polygonal petals instead. Attributes: `position`, `normal`, `uv`, `aAnchor` (attachment point), `aAxis` (the hinge axis: the blade direction, or the flower axis for petals), `aSway` (flutter weight, rising from the base of a blade to its tip), `aPhase`, `aBranchFactor`, `aShade` (sky visibility), `aRule` and `aOrgan` (leaf, petal, stamen or flower heart).
+- **Foliage** is one indexed geometry of curved, folded blades, flowers built from whorls of cupped, curling petals around an optional disc, and berries. Leaves have petioles, blossom on woody plants opens in clusters of three on short stalks, and plumes carry up to 66 florets along a spike. Petal outlines (rounded, notched, pointed, ruffled and others) are cut in the fragment shader from a per-vertex `aCut` id, like leaf outlines; exports rebuild the plant with polygonal petals instead. Attributes: `position`, `normal`, `uv`, `aAnchor` (attachment point), `aAxis` (the hinge axis: the blade direction, or the flower axis for petals), `aSway` (flutter weight, rising from the base of a blade to its tip), `aPhase`, `aBranchFactor`, `aShade` (sky visibility), `aRule` and `aOrgan` (leaf, petal, stamen or flower heart).
 
 - **Canopy occlusion.** `canopy.ts` bins leaf and flower area into a voxel grid of 20 cells on the longest axis and marches five upward rays through it. The share of sky each point still sees is stored in `aShade` on both meshes, so the inside of a crown is darker and greener than its surface, and bark under foliage carries moss.
 
@@ -184,13 +183,19 @@ All sources live in `src/shaders` and are imported as text.
 
 | File | Role |
 | --- | --- |
-| `wind.glsl` | Shared wind model. `windGust(site)` is a noise field of gust fronts and lulls that travels downwind through the canopy. `windOffset(point, flex)` keeps the trunk and scaffold limbs close to rigid and concentrates the bend, eddies and shiver on slender twigs by weighting them with flexibility cubed |
+| `wind.glsl` | Bends the plant limb by limb. Every trunk, bough and stem is a damped oscillator simulated on the CPU; the shader reads its current angle from a small texture and rotates each vertex about the limb's own joint, then about its parent's, so branches inherit the motion below them and joints stay closed |
+| `flutter.glsl` | Motion of a blade about its anchor: a twist, a swing and a lean that streamlines it downwind, with a frequency, an onset speed and a stiffness that depend on the leaf's shape and real size |
 | `bark.vert` | Applies wind and the growth reveal, which thickens limbs from the root outward |
-| `bark.frag` | Bark relief and tone, derivative bump mapping, cavity shading, moss on sheltered wood, a glossy lobe, warm rim light and pulsing sap veins for luminous species. Furrowed, plated, flaky and fibrous bark read a photographic scan projected from two sides of the limb at world scale and tinted by the species palette; the other styles, and every style until its scan has loaded, use cylinder-mapped plate and grain noise |
-| `foliage.vert` | Carries each blade with its branch by evaluating the same wind function at `aAnchor`, then turns it about its anchor: a twist around its own axis, a swing on a hinge and a lean that streamlines it downwind, all driven by the local gust so flurries cross the canopy. Also handles unfurling, seasonal budding and the tumbling fall of shed leaves |
-| `foliage.frag` | Autumn colour, petals and fruit, a paler underside, wrapped diffuse light, a waxy highlight whose strength depends on the leaf shape, velvet sheen on petals, light bounced inside the crown and view-dependent transmission that brightens as the camera looks through a leaf toward a light |
-| `leafSurface.glsl` | Vein relief by leaf family (pinnate, parallel, radial, compound) and petal streaks, as a height field that feeds the bump normal and fades out before it would alias |
+| `bark.frag` | Bark relief and tone, derivative bump mapping, cavity shading, moss on sheltered wood, a glossy lobe, warm rim light and pulsing sap veins for luminous species. Every style except ribbed and jointed reads a photographic scan projected from two sides of the limb at world scale and tinted by the species palette; the other two, and every style until its scan has loaded, use cylinder-mapped plate and grain noise |
+| `foliage.vert` | Carries each blade with its limb and turns it with `flutter.glsl`. Also handles unfurling, seasonal budding and the tumbling fall of shed leaves |
+| `foliage.frag` | Autumn colour, worn and yellowed leaves, veins that show against the light, petals and fruit, a paler underside, wrapped diffuse light, a waxy highlight whose strength depends on the leaf shape, velvet sheen on petals, light bounced inside the crown and view-dependent transmission that brightens as the camera looks through a leaf toward a light |
+| `leafSurface.glsl` | Leaf wear (yellowing, browning, holes), a fine vein network up close, and vein relief by leaf family (pinnate, parallel, radial, compound) and petal streaks, as a height field that feeds the bump normal and fades out before it would alias |
+| `weather.glsl` | Water beads, wetness and rime shared by bark and foliage |
+| `stamen.*` | Modelled stamens on the open flowers near the camera |
+| `weather/` | Rain |
 | `lighting.glsl` `shadowCoords.glsl` | Shared lights, sky and ground ambient weighted by canopy occlusion, the glossy lobe, and separate shadow maps for the key and back lights so the canopy shades its own branches from both, plus the warm glow of a light string on the foliage and bark it winds through |
+| `steady.frag` | Blends each frame with the previous one, reprojected through depth and clamped to its neighbourhood, so leaves thinner than a pixel do not shimmer |
+| `curtain.frag` | Dissolves the frozen last picture when the winter scene and the studio replace each other |
 | `depth.frag` | Shadow pass companion so shadows sway and shed with the plant |
 | `motes.*` `mist.*` | Dust that catches the back light, luminous spores for glowing species, and ground haze |
 | `drift.*` | Petals in bloom and leaves in autumn that fall from the crown and settle on the plinth, in proportion to how much foliage the plant carries. Half of them rest for minutes, so litter builds up |
@@ -198,23 +203,36 @@ All sources live in `src/shaders` and are imported as text.
 | `petalMask.glsl` | Petal outlines, the counterpart of `leafMask.glsl` |
 | `glass.*` | The cloche: fresnel reflection of the sky and glints from both lights |
 | `butterfly.*` `firefly.*` | Wings with a drawn pattern, and blinking points of light |
-| `ornament.*` | Festive trim drawn as instances: lacquered, satin and glitter baubles with brass caps, glowing bulbs, beads and the star, reflecting the mood's sky and lights and swinging with the wind |
-| `winter/` | The Christmas scene: mountains and forest ray-marched once into a panorama, the aurora refreshed in slices, a small environment map that the baubles, presents and snow reflect, and the ice, snow, presents, snowfall and lamp halos |
+| `ornament.*` | Festive trim drawn as instances: lacquered, satin and glitter baubles with brass caps, glowing bulbs, beads and the star, reflecting the mood's sky, the crown and the nearest baubles, and swinging with the wind |
+| `trim.glsl` | Lookup into a small volume baked when the tree is dressed: openness, bulb light, needle density and bauble weight, shared by the needles, bark, trim and snow |
+| `needle.*`, `snowPad.*` | Modelled needles for the sprays near the camera, and the snow lying on the crown |
+| `winter/` | The Christmas scene: mountains and forest ray-marched once into a panorama, the aurora refreshed in slices, a small environment map that the baubles, presents and snow reflect, and the ice, snow with footprints, shadows that soften with distance, presents, lake mist, snow crystals and lamp halos |
 | `grade.frag` | Split toning toward the sky colour in shadows and the key light in highlights, with a gentle contrast curve |
 | `mirror.*` | Blurred planar reflection on the floor, sharper at grazing angles |
 | `shafts.frag` `shaftBlend.frag` | Light shafts: a quarter-resolution march through the back light's shadow map, added in the post-processing pass |
 | `backdrop.*` `resolve.frag` | Backdrop with a misty horizon and two distant treelines fixed in world space, and tone mapping for off-screen captures |
 
-Light directions and colours come from the selected mood in `src/scene/moods.ts`, which also drives the Three.js lights on the plinth and the environment the stone and brass reflect, so all three agree. Moving the pointer across the plant rustles the leaves near the cursor and nudges the twigs by a few hundredths of a unit, through a spring damped enough not to bounce; orbiting the camera does not count as a pass.
+Light directions and colours come from the selected mood in `src/scene/moods.ts`, which also drives the Three.js lights on the plinth and the environment the stone and brass reflect, so all three agree.
+
+### Wind
+
+Wind speed is a turbulent signal with lulls, sweeps and puffs that crosses the plant at the speed of the wind. Each limb answers with its own frequency and damping:
+
+- Trunks follow the relation Moore and Maguire fitted on conifers, 0.0948 + 3.4317 DBH / H² hertz ([2004](https://link.springer.com/article/10.1007/s00468-003-0295-6)), so a 25 metre pine sways about once every two seconds and a stout oak trunk barely moves.
+- Shorter limbs are quicker and give more, hanging branches swing as pendulums, and damping rises with the wind, after the work on tree dynamics by [de Langre](https://yakari.polytechnique.fr/Django-pub/documents/delangre2008rp-1pp.pdf) and [Rodriguez and colleagues](https://yakari.polytechnique.fr/Django-pub/documents/rodriguez2008rp-1pp.pdf).
+- Bending grows more slowly than the square of the wind speed because crowns streamline; cacti keep the square law and stay almost still.
+- Leaves start to flutter above an onset speed, between one and five times a second depending on their size ([foliage motion under wind](https://royalsocietypublishing.org/rsif/article/15/142/20180010/64935/Foliage-motion-under-wind-from-leaf-flutter-to)). Aspens and poplars tremble in the lightest air, and long blades such as palm fronds and grasses bow and stream instead.
+
+The amplitudes are tuned by eye against the published frequencies; this is not a structural simulation.
 
 ### Frame discipline
 
 - No React state is set per frame inside `useFrame`; the one exception is the pixel ratio, which `AdaptiveResolution` changes at most once every few seconds. Lights, backdrop and every material read one blended mood (`liveMood.ts`), which is what makes a change of mood or daylight a half-second crossfade. Uniforms are written from `useBotanyStore.getState()`, geometry is swapped on mesh references, and the frame-rate readout updates DOM text directly.
 - Sylva's frame callbacks allocate nothing; scratch vectors live at module scope or in the shared uniform objects.
 - Geometries are disposed on every rebuild and materials on unmount. Live WebGL buffer, texture, program, vertex array, framebuffer and renderbuffer counts were checked to be unchanged after 60 parameter edits, seven species switches, 24 rendered thumbnails, three grove cycles and repeated captures.
-- The shadow maps and the floor reflection are rendered before the multisampled scene pass begins, and that pass is cleared once, so it is never interrupted and stored half way; on tile-based GPUs an interrupted multisampled pass is written out and read back in full. The light shafts only march the part of each ray that crosses the beam.
+- The shadow maps and the floor reflection take turns, one frame each, and are rendered before the multisampled scene pass begins. Foliage is sorted front to back and the backdrop is drawn last, so hidden fragments are rejected early. The scene pass is cleared once, so it is never interrupted and stored half way; on tile-based GPUs an interrupted multisampled pass is written out and read back in full. The light shafts only march the part of each ray that crosses the beam.
 - Measured in headless Chrome on an Apple M1 Max with vsync disabled, on a 2520 by 1575 canvas with 4x MSAA and every stage effect, as alternating pairs in one session: 4.4 ms per frame for a 107,000 triangle oak, against 5.3 ms with the previous pass order and procedural bark. An empty canvas costs 2.1 ms in the same setup, and the machine was busy, so only the pairs are comparable. Mesh builds take between 1 and 60 ms.
-- The canvas renders at up to 1.75 times the CSS resolution and steps down by 0.25 when the frame rate stays under 48 fps for five seconds, then tries the higher resolution again after a pause that doubles each time the attempt fails.
+- The canvas renders at up to 1.5 times the CSS resolution, drops straight to the resolution the frame rate calls for when it falls under 55 fps, and only tries a higher one again after 90 seconds of smooth running.
 - Phones and tablets, and desktops that stay slow at the lowest resolution, drop to a lighter tier: no floor reflection, no light shafts, smaller shadow maps and 2x MSAA. On touch devices the view also leans a few degrees with the device.
 - Depth of field turns multisampling off while it is active, because the two do not combine in the post-processing chain.
 
@@ -235,7 +253,7 @@ Light directions and colours come from the selected mood in `src/scene/moods.ts`
 ## Project layout
 
 ```text
-public/textures/bark/  Bark scans, one packed JPEG per cracked bark style
+public/textures/bark/  Bark scans, one packed JPEG per bark style
 src/
   app/                 Next.js App Router shell, the /api/grammar route and the /api/preview link image
   capture/             Off-screen snapshots, portraits, thumbnails, stills, video and plate
@@ -245,11 +263,15 @@ src/
     turtle.ts          3D turtle interpretation into a skeleton
     limbMetrics.ts     Pipe-model radii, flexibility and path lengths
     barkBuilder.ts     Batched bark mesh, with barkWriter.ts for rings and rootBuilder.ts for roots
+    limbPlan.ts        Table of the limbs that move in the wind, with their joints
+    proportion.ts      Real sizes to scene units, with crownShapes.ts and crownMold.ts for the crown
+    spineBuilder.ts    Cactus ribs, areoles and spines
     pruning.ts         Removal of a cut branch and what it carries
     stage.ts           Stage envelope and mound profile shared with the scene
     sketch.ts          Flat drawing of a species for the link preview
     leafBuilder.ts     Leaf placement and foliage budgets
     organBuilder.ts    Flower construction from flowerProfiles.ts and exoticFlowers.ts
+    plumeBuilder.ts    Spikes of florets
     fruitBuilder.ts    Berries, cones, pods, spikes and clusters
     leafShapes.ts      Blade profiles of the leaves whose outline is cut in the shader
     leafRoom.ts        Clearance that keeps leaves out of flower heads
@@ -278,7 +300,7 @@ Next.js 16 with the App Router and React 19, TypeScript in strict mode, Three.js
 
 ## Credits
 
-The bark scans in `public/textures/bark` are derived from CC0 textures published by [Poly Haven](https://polyhaven.com): `jolcham_oak_bark_01` (furrowed), `pine_bark` (plated), `bark_platanus` (flaky) and `metasequoia_bark` (fibrous). Each file packs the scan's luminance in red and its height in green, both with the low frequencies removed.
+The bark scans in `public/textures/bark` are derived from CC0 textures published by [Poly Haven](https://polyhaven.com): `jolcham_oak_bark_01` (furrowed), `pine_bark` (plated), `bark_platanus` (flaky) `metasequoia_bark` (fibrous), `sakura_bark` (banded), `japanese_zelkova_bark` (smooth), `palm_tree_bark` (ringed) and `bark_bluegum` (papery). Each file packs the scan's luminance in red and its height in green, both with the low frequencies removed.
 
 ## License
 
