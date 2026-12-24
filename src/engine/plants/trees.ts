@@ -4,7 +4,7 @@ import { plant, type Variety } from '../varieties';
 const { broadleaf, oak, vase, oval, layered, multistem, gnarled, birch, columnar, willow, cascade, umbrella, bottle, cherry } = HABITS;
 
 export const DEFAULT_TREE = plant('Fagus sylvatica', 'beech, hetre', broadleaf, { size: [28, 18, 90], crown: 'dome', hints: ['broadleaf', 'deciduous', 'feuillu'], leaf: ['ovate', 8], bark: BARKS.grey, skin: 'smooth', foliage: LEAVES.fresh, mood: 'studio' });
-export const FLOWERING_TREE = plant('Prunus serrulata', 'cherry, sakura, cerisier, mountain cherry', cherry, { size: [8, 9, 40], crown: 'dome', hints: ['blossom', 'flowering', 'orchard', 'verger'], leaf: ['serrate', 9], organ: ['blossom', 4, '#ffd3e0', '#f2c14e'], bark: ['#2e2220', '#8a6c62'], foliage: ['#3f5a2a', '#a9c56a', '#ffd9a8'] });
+export const FLOWERING_TREE = plant('Prunus serrulata', 'cherry, sakura, cerisier, mountain cherry', cherry, { size: [8, 9, 40], crown: 'dome', hints: ['blossom', 'flowering', 'orchard', 'verger'], leaf: ['serrate', 9], organ: ['blossom', 6, '#ffd3e0', '#f2c14e'], bark: ['#2e2220', '#8a6c62'], foliage: ['#3f5a2a', '#a9c56a', '#ffd9a8'] });
 
 const WHITE_CANDLES = { twig: 'F(0.6)L/(137.5)[&(50)F(0.4)L]F(0.5)L/(137.5)F(0.3)LKW' } as const;
 

@@ -18,15 +18,15 @@ export const BARKS = {
 
 export const LEAVES = {
   fresh: ['#24481c', '#6f9c3e', '#cfd84e'],
-  deep: ['#1b3f1c', '#4d7f36', '#a9c94e'],
-  dark: ['#12301f', '#356544', '#93b85a'],
+  deep: ['#234c20', '#5a913e', '#b2d154'],
+  dark: ['#284926', '#5f8a4a', '#aecb62'],
   blue: ['#1f3f38', '#578a78', '#a8cfa4'],
   grey: ['#4a5f4a', '#a9b89a', '#d9e0a8'],
   lime: ['#2f5a22', '#88b244', '#dbe45a'],
   tropic: ['#1a4c22', '#579c38', '#bfdc50'],
   gold: ['#76701a', '#d8bc34', '#f2dc5a'],
   russet: ['#7a2416', '#e0622e', '#f0a03a'],
-  purple: ['#3a1a2e', '#8a3a5a', '#d06a7a'],
+  purple: ['#4c2430', '#96505a', '#d67a72'],
   succulent: ['#2f5c57', '#9fc7ae', '#d9f08a'],
 } as const satisfies Record<string, Trio>;
 
