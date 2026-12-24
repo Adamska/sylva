@@ -124,7 +124,18 @@ body {
   }
 }
 
+@keyframes sylva-reveal {
+  from {
+    opacity: 0;
+  }
+}
+
+.sylva-reveal {
+  animation: sylva-reveal 0.45s ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .sylva-reveal,
   .sylva-rise,
   .sylva-step,
   .sylva-progress {

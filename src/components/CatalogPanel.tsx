@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { cachedThumbnail, requestThumbnail } from '@/capture/thumbnailQueue';
+import { cachedThumbnail, requestThumbnail, yieldToScroll } from '@/capture/thumbnailQueue';
 import { CATALOG, CATALOG_GROUPS, filterCatalog, type CatalogEntry, type CatalogGroup } from '@/engine/catalog';
 import { useBotanyStore } from '@/store/useBotanyStore';
 
@@ -14,6 +14,7 @@ const filterClass = (active: boolean) =>
 function CatalogCard({ entry, onPick }: { entry: CatalogEntry; onPick: (entry: CatalogEntry) => void }) {
   const frame = useRef<HTMLButtonElement>(null);
   const [thumbnail, setThumbnail] = useState(() => cachedThumbnail(entry.id));
+  const [ready] = useState(thumbnail !== undefined);
 
   useEffect(() => {
     const element = frame.current;
@@ -21,11 +22,10 @@ function CatalogCard({ entry, onPick }: { entry: CatalogEntry; onPick: (entry: C
     let cancel: (() => void) | null = null;
     const observer = new IntersectionObserver(
       ([item]) => {
-        if (!item.isIntersecting) return;
-        observer.disconnect();
-        cancel = requestThumbnail(entry.id, entry.grow, setThumbnail);
+        cancel?.();
+        cancel = item.isIntersecting ? requestThumbnail(entry.id, entry.grow, setThumbnail) : null;
       },
-      { rootMargin: '160px' },
+      { rootMargin: '120px' },
     );
     observer.observe(element);
     return () => {
@@ -42,10 +42,8 @@ function CatalogCard({ entry, onPick }: { entry: CatalogEntry; onPick: (entry: C
       className="group flex flex-col overflow-hidden rounded-xl border border-hairline text-left transition-colors hover:border-brass/60"
     >
       <span className="flex h-28 items-center justify-center bg-gradient-to-b from-white/[0.06] to-transparent">
-        {thumbnail ? (
-          <img src={thumbnail} alt="" className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" />
-        ) : (
-          <span className="sylva-progress h-px w-10" />
+        {thumbnail && (
+          <img src={thumbnail} alt="" className={`h-full w-full object-contain transition-transform duration-300 group-hover:scale-105 ${ready ? '' : 'sylva-reveal'}`} />
         )}
       </span>
       <span className="flex flex-col gap-0.5 px-2 pb-2 pt-1.5">
@@ -109,7 +107,7 @@ export function CatalogPanel() {
             ))}
           </div>
         </header>
-        <div className="sylva-scroll flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 py-4">
+        <div onScroll={yieldToScroll} className="sylva-scroll flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 py-4">
           {sections.map((section) => (
             <div key={section.name} className="flex flex-col gap-2">
               <h3 className="text-[10px] font-medium uppercase tracking-[0.18em] text-bone/70">{section.name}</h3>

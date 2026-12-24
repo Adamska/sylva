@@ -10,11 +10,26 @@ interface Job {
 
 const finished = new Map<string, string>();
 const waiting = new Map<string, Job>();
+const QUIET_MS = 140;
+const LONGEST_WAIT_MS = 450;
 let busy = false;
+let quietAt = 0;
+
+async function whenQuiet(): Promise<void> {
+  const latest = performance.now() + LONGEST_WAIT_MS;
+  for (let left = quietAt - performance.now(); left > 0 && performance.now() < latest; left = quietAt - performance.now()) {
+    await new Promise((resolve) => setTimeout(resolve, left));
+  }
+}
+
+export function yieldToScroll(): void {
+  quietAt = performance.now() + QUIET_MS;
+}
 
 async function drain(): Promise<void> {
   if (busy) return;
   busy = true;
+  await whenQuiet();
   for (let next = waiting.entries().next(); !next.done; next = waiting.entries().next()) {
     const [id, job] = next.value;
     try {
@@ -25,6 +40,7 @@ async function drain(): Promise<void> {
       console.error(error);
     }
     waiting.delete(id);
+    await whenQuiet();
   }
   busy = false;
 }
