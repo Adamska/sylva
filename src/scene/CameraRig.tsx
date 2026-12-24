@@ -5,11 +5,11 @@ import { useEffect, useRef } from 'react';
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
 import type { OrbitControls } from 'three-stdlib';
 import { useBotanyStore } from '@/store/useBotanyStore';
-import { isFestive } from '@/types/botany';
 import { fitScale } from '@/engine/stage';
 import { GROVE_REACH } from './Grove';
 import { currentTilt } from './gyroParallax';
 import { growthProgress } from './lifeClock';
+import { isWinter } from './scenery';
 import { studio } from './studioBridge';
 
 export const INSPECTOR_BREAKPOINT = 1024;
@@ -24,6 +24,7 @@ const PLINTH_DEPTH = 1.3;
 const FLOOR_SHARE = 0.2;
 const SHOT_SECONDS = 10;
 const TILT_SWING = 0.16;
+const LONGEST_STEP = 0.034;
 const SHOTS = [
   { zoom: 1, lift: 1, polar: 1.32 },
   { zoom: 0.44, lift: 0.4, polar: 1.5 },
@@ -42,7 +43,7 @@ export function CameraRig() {
   const grove = useBotanyStore((state) => state.grove);
   const growthCycle = useBotanyStore((state) => state.growthCycle);
   const presenting = useBotanyStore((state) => state.presenting);
-  const festive = useBotanyStore((state) => isFestive(state.species.form));
+  const festive = useBotanyStore(isWinter);
   const goal = useRef({ distance: 0, height: 2, framed: 0, cycle: -1, active: false, directed: 0, polar: 0, tiltX: 0, tiltY: 0 });
 
   useEffect(() => {
@@ -87,8 +88,9 @@ export function CameraRig() {
     }
   }, [stats, grove, growthCycle, camera, size, festive]);
 
-  useFrame((_, delta) => {
+  useFrame((_, elapsed) => {
     if (!controls) return;
+    const delta = Math.min(elapsed, LONGEST_STEP);
     const current = goal.current;
     const growth = growthProgress();
     const staged = growth !== null || useBotanyStore.getState().presenting;
@@ -126,8 +128,8 @@ export function CameraRig() {
 
     const turntable = studio.turntable;
     if (turntable) {
-      controls.setAzimuthalAngle(controls.getAzimuthalAngle() + (Math.PI * 2 * delta) / turntable.seconds);
-      turntable.elapsed += delta;
+      controls.setAzimuthalAngle(controls.getAzimuthalAngle() + (Math.PI * 2 * elapsed) / turntable.seconds);
+      turntable.elapsed += elapsed;
     }
   });
 

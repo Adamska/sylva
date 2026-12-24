@@ -8,7 +8,6 @@ import { useEffect, useState } from 'react';
 import { RGBFormat, type Camera, type Scene } from 'three';
 import { fitScale } from '@/engine/stage';
 import { useBotanyStore } from '@/store/useBotanyStore';
-import { isFestive } from '@/types/botany';
 import { AdaptiveResolution, MAX_PIXEL_RATIO } from './AdaptiveResolution';
 import { Atmosphere } from './Atmosphere';
 import { BotanicalSpecimen } from './BotanicalSpecimen';
@@ -18,6 +17,9 @@ import { Drift } from './Drift';
 import { FrameProbe } from './frameProbe';
 import { listenForTilt } from './gyroParallax';
 import { LightShafts } from './LightShafts';
+import { SceneCurtain } from './SceneCurtain';
+import { isWinter } from './scenery';
+import { Steadiness } from './Steadiness';
 import { StudioStage } from './StudioStage';
 import { Visitors } from './Visitors';
 import { AMBIENCE_GROUP } from './studioBridge';
@@ -34,10 +36,10 @@ function createScenePass(scene: Scene, camera: Camera): RenderPass {
 
 function slimBuffers(composer: Composer | null): void {
   if (!composer) return;
-  for (const { texture } of [composer.inputBuffer, composer.outputBuffer]) {
-    texture.format = RGBFormat;
-    texture.internalFormat = 'R11F_G11F_B10F';
-  }
+  const { inputBuffer, outputBuffer } = composer;
+  inputBuffer.texture.format = RGBFormat;
+  inputBuffer.texture.internalFormat = 'R11F_G11F_B10F';
+  outputBuffer.samples = 0;
 }
 
 export default function SpecimenCanvas() {
@@ -46,7 +48,7 @@ export default function SpecimenCanvas() {
   const bloom = useBotanyStore((state) => state.shading.bloom);
   const depthOfField = useBotanyStore((state) => state.shading.depthOfField);
   const [pixelRatio, setPixelRatio] = useState(MAX_PIXEL_RATIO);
-  const festive = useBotanyStore((state) => isFestive(state.species.form));
+  const festive = useBotanyStore(isWinter);
   const lite = useBotanyStore((state) => state.quality === 'lite');
 
   useEffect(() => {
@@ -85,6 +87,7 @@ export default function SpecimenCanvas() {
         autoRotateSpeed={0.45}
       />
       <EffectComposer ref={slimBuffers} renderPass={createScenePass} multisampling={depthOfField > 0 ? 0 : lite ? LITE_SAMPLES : MSAA_SAMPLES}>
+        <Steadiness />
         {lite ? <></> : <LightShafts />}
         {depthOfField > 0 ? <DepthOfField target={[0, focusHeight, 0]} worldFocusRange={focusRange} bokehScale={depthOfField * 3} /> : <></>}
         <Bloom mipmapBlur intensity={bloom} luminanceThreshold={0.82} luminanceSmoothing={0.3} radius={0.72} />
@@ -92,6 +95,7 @@ export default function SpecimenCanvas() {
         <ColorGrade />
         <Vignette offset={0.32} darkness={0.5} />
         <Noise blendFunction={BlendFunction.OVERLAY} opacity={0.07} />
+        <SceneCurtain />
       </EffectComposer>
       <CameraRig />
       <FrameProbe />

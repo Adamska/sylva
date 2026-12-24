@@ -10,10 +10,11 @@ import butterflyVertex from '@/shaders/butterfly.vert';
 import fireflyFragment from '@/shaders/firefly.frag';
 import fireflyVertex from '@/shaders/firefly.vert';
 import { useBotanyStore } from '@/store/useBotanyStore';
-import { isFestive, isFruit, type LightingMood } from '@/types/botany';
+import { isFruit, type LightingMood } from '@/types/botany';
 import { currentLife } from './lifeClock';
 import { liveMood } from './liveMood';
 import { applyMood, createLightUniforms, organScale } from './specimenMaterials';
+import { isWinter } from './scenery';
 import { studio, type DisplayedSpecimen } from './studioBridge';
 
 const BUTTERFLIES = 4;
@@ -103,7 +104,8 @@ export function Visitors() {
   }, [assets, height, pixelRatio]);
 
   useFrame(({ clock }, delta) => {
-    const { species } = useBotanyStore.getState();
+    const state = useBotanyStore.getState();
+    const { species } = state;
     const life = currentLife();
     const current = flight.current;
     const specimen = studio.specimen;
@@ -116,7 +118,7 @@ export function Visitors() {
     const wanted = !night && inBloom ? 1 : 0;
     const ease = Math.min(1, delta * 1.5);
     current.presence += (wanted - current.presence) * ease;
-    assets.glow.uActive.value += ((night && specimen && !isFestive(species.form) ? 1 : 0) - assets.glow.uActive.value) * ease;
+    assets.glow.uActive.value += ((night && specimen && !isWinter(state) ? 1 : 0) - assets.glow.uActive.value) * ease;
     assets.glow.uTime.value = clock.elapsedTime;
     if (specimen) assets.glow.uCrown.value.set(specimen.stats.spread * fitScale(specimen.stats) * 0.8 + 0.3, 0.15, specimen.stats.height * fitScale(specimen.stats));
     assets.wings.visible = current.presence > 0.01 && current.perches.length > 0;

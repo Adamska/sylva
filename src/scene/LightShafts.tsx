@@ -4,8 +4,8 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import { DirectionalLight } from 'three';
 import { useBotanyStore } from '@/store/useBotanyStore';
-import { isFestive } from '@/types/botany';
 import { liveMood } from './liveMood';
+import { isWinter } from './scenery';
 import { ShaftPass } from './shaftPass';
 
 export const BACK_LIGHT = 'sylva-back';
@@ -18,11 +18,12 @@ export function LightShafts() {
   useEffect(() => () => pass.dispose(), [pass]);
 
   useFrame(({ scene, camera, clock }) => {
-    const { shading, grove, species } = useBotanyStore.getState();
+    const state = useBotanyStore.getState();
+    const { shading, grove } = state;
     const light = scene.getObjectByName(BACK_LIGHT);
     const { uniforms } = pass;
     const depth = light instanceof DirectionalLight ? light.shadow.map?.depthTexture : null;
-    uniforms.uDensity.value = depth ? DENSITY * shading.haze * (grove ? GROVE_SHARE : isFestive(species.form) ? FESTIVE_SHARE : 1) : 0;
+    uniforms.uDensity.value = depth ? DENSITY * shading.haze * (grove ? GROVE_SHARE : isWinter(state) ? FESTIVE_SHARE : 1) : 0;
     if (!(light instanceof DirectionalLight) || !depth) return;
 
     uniforms.uShadowMap.value = depth;

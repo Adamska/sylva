@@ -57,6 +57,7 @@ export interface StudioSlice {
   catalogOpen: boolean;
   highlightRule: number | null;
   stats: SpecimenStats | null;
+  winter: boolean | null;
   activity: Activity | null;
   toast: string | null;
   setWind: (patch: Partial<WindSettings>) => void;
@@ -75,6 +76,7 @@ export interface StudioSlice {
   setCatalogOpen: (catalogOpen: boolean) => void;
   setHighlightRule: (rule: number | null) => void;
   reportStats: (stats: SpecimenStats) => void;
+  setWinter: (winter: boolean) => void;
   setActivity: (activity: Activity | null) => void;
   announce: (message: string) => void;
 }
@@ -98,6 +100,7 @@ export const createStudioSlice: StateCreator<BotanyState, [], [], StudioSlice> =
   catalogOpen: false,
   highlightRule: null,
   stats: null,
+  winter: null,
   activity: null,
   toast: null,
 
@@ -117,6 +120,7 @@ export const createStudioSlice: StateCreator<BotanyState, [], [], StudioSlice> =
   setCatalogOpen: (catalogOpen) => set({ catalogOpen }),
   setHighlightRule: (highlightRule) => set({ highlightRule }),
   reportStats: (stats) => set({ stats }),
+  setWinter: (winter) => set({ winter }),
   setActivity: (activity) => set({ activity }),
   announce: (message) => {
     clearTimeout(toastTimer);

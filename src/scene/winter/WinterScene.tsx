@@ -1,7 +1,7 @@
 'use client';
 
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BufferAttribute, BufferGeometry, CylinderGeometry, PerspectiveCamera, type Group } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createRng } from '@/engine/random';
@@ -10,6 +10,7 @@ import { useBotanyStore } from '@/store/useBotanyStore';
 import { FloorMirror } from '../FloorMirror';
 import { windForce } from '../gust';
 import { liveMood } from '../liveMood';
+import { curtain } from '../scenery';
 import { AMBIENCE_GROUP } from '../studioBridge';
 import { warmUp } from '../warmUp';
 import { createGifts } from './giftKit';
@@ -52,7 +53,10 @@ export function WinterScene() {
   const materials = useMemo(createWinterMaterials, []);
   const shapes = useMemo(() => ({ hill: createSnowHill(), gifts: createGifts(), mist: createMist(), flakes: createFlakes(lite ? LITE_FLAKES : FLAKES) }), [lite]);
   const plainLake = useMemo(() => createLakeMaterial(null), []);
-  const sky = useMemo(() => createWinterSky(lite), [lite]);
+  const [shown, setShown] = useState(false);
+  const [modestSky, setModestSky] = useState(lite);
+  if (!shown && modestSky !== lite) setModestSky(lite);
+  const sky = useMemo(() => createWinterSky(modestSky), [modestSky]);
 
   useEffect(() => () => [...Object.values(materials), plainLake].forEach((material) => material.dispose()), [materials, plainLake]);
   useEffect(() => () => Object.values(shapes).forEach((shape) => shape.dispose()), [shapes]);
@@ -63,7 +67,10 @@ export function WinterScene() {
     let current = true;
     group.visible = false;
     void Promise.all([warmUp(renderer, sky.passes, eye, scene), warmUp(renderer, group, eye, scene)]).then(() => {
-      if (current) group.visible = true;
+      if (!current) return;
+      group.visible = true;
+      curtain.busy = false;
+      setShown(true);
     });
     return () => {
       current = false;

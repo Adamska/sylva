@@ -7,10 +7,12 @@ import { requestBuild } from '@/engine/buildClient';
 import { toGeometry } from '@/engine/geometry';
 import { fitScale } from '@/engine/stage';
 import { useBotanyStore } from '@/store/useBotanyStore';
+import { isFestive } from '@/types/botany';
 import { Grove } from './Grove';
 import { createDepthOrder, type DepthOrder } from './depthOrder';
 import { currentLife } from './lifeClock';
-import { liveMood } from './liveMood';
+import { cutMood, liveMood } from './liveMood';
+import { curtain, isWinter } from './scenery';
 import { liveWeather } from './liveWeather';
 import { Ornaments } from './Ornaments';
 import { FULL_WIND, windForce } from './gust';
@@ -26,6 +28,20 @@ const DEG_TO_RAD = Math.PI / 180;
 function release(specimen: DisplayedSpecimen | null): void {
   specimen?.bark.dispose();
   specimen?.foliage.dispose();
+}
+
+function changeScenery(next: DisplayedSpecimen, first: boolean): boolean {
+  const state = useBotanyStore.getState();
+  const winter = isFestive(next.form);
+  if (first || winter === isWinter(state)) {
+    if (state.winter === null) state.setWinter(winter);
+    return true;
+  }
+  if (!curtain.close()) return false;
+  curtain.busy = true;
+  cutMood();
+  state.setWinter(winter);
+  return true;
 }
 
 export function BotanicalSpecimen() {
@@ -101,12 +117,12 @@ export function BotanicalSpecimen() {
     if (current.retracting) {
       current.growth = Math.max(0, current.growth - step / RETRACT_SECONDS);
       if (current.growth === 0 && !current.awaiting) current.retracting = false;
-    } else {
+    } else if (!curtain.covers) {
       current.growth = Math.min(1, current.growth + step / GROW_SECONDS);
     }
 
     const next = staged.current;
-    if (next && !current.retracting && barkMesh.current && foliageMesh.current && group.current) {
+    if (next && !current.retracting && barkMesh.current && foliageMesh.current && group.current && changeScenery(next, !shown.current)) {
       staged.current = null;
       release(shown.current);
       shown.current = studio.specimen = next;
@@ -134,7 +150,7 @@ export function BotanicalSpecimen() {
     uniforms.uTranslucency.value = shading.translucency;
     uniforms.uBarkRelief.value = shading.barkRelief;
     uniforms.uGrowth.value = (1 - (1 - current.growth) ** 3) * life.age;
-    applySeason(uniforms, species.form, life.season);
+    applySeason(uniforms, shown.current?.form ?? species.form, life.season);
     uniforms.uDamp.value = liveWeather.damp;
     uniforms.uDew.value = liveWeather.dew;
     uniforms.uRime.value = liveWeather.frost;

@@ -60,6 +60,10 @@ function aim(target: MoodPreset, daylight: number): void {
   for (let axis = 0; axis < 3; axis++) goal.backPosition[axis] = target.backPosition[axis];
 }
 
+export function cutMood(): void {
+  primed = false;
+}
+
 export function stepMood(target: MoodPreset, daylight: number, delta: number): void {
   aim(target, daylight);
   const blend = primed ? 1 - Math.exp(-delta / SETTLE_SECONDS) : 1;

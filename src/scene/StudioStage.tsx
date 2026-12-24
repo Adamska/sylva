@@ -15,6 +15,7 @@ import { MOODS } from './moods';
 import { AMBIENCE_GROUP } from './studioBridge';
 import { Pedestal } from './Pedestal';
 import { Rainfall } from './Rainfall';
+import { curtain, isWinter } from './scenery';
 import { WinterScene } from './winter/WinterScene';
 
 const BEHIND_ALL = 4;
@@ -32,7 +33,7 @@ function createBackdrop(): ShaderMaterial {
 export function StudioStage() {
   const mood = MOODS[useBotanyStore((state) => state.species.mood)];
   const reach = useBotanyStore((state) => (state.grove ? 9.5 : 5.5));
-  const festive = useBotanyStore((state) => isFestive(state.species.form));
+  const winter = useBotanyStore(isWinter);
   const lite = useBotanyStore((state) => state.quality === 'lite');
   const backdrop = useMemo(createBackdrop, []);
   const sky = useRef<HemisphereLight>(null);
@@ -41,12 +42,17 @@ export function StudioStage() {
   const turn = useRef(0);
 
   useEffect(() => () => backdrop.dispose(), [backdrop]);
+  useEffect(() => {
+    if (!winter) curtain.busy = false;
+  }, [winter]);
 
   useFrame(({ size }, delta) => {
-    const { species, stage, shading } = useBotanyStore.getState();
+    const state = useBotanyStore.getState();
+    const { species, stage, shading } = state;
+    const wintry = isWinter(state);
     stepLife(Math.min(delta, 0.1));
-    stepWeather(isFestive(species.form) ? 'clear' : stage.weather, Math.min(delta, 0.1));
-    stepMood(MOODS[species.mood], stage.daylight, Math.min(delta, 0.1));
+    stepWeather(wintry ? 'clear' : stage.weather, Math.min(delta, 0.1));
+    if (wintry === isFestive(species.form)) stepMood(MOODS[species.mood], stage.daylight, Math.min(delta, 0.1));
     const { uniforms } = backdrop;
     uniforms.uBase.value.copy(liveMood.backdrop);
     uniforms.uHalo.value.copy(liveMood.halo);
@@ -72,7 +78,7 @@ export function StudioStage() {
 
   return (
     <>
-      {!festive && (
+      {!winter && (
         <mesh name={AMBIENCE_GROUP} material={backdrop} renderOrder={BEHIND_ALL} frustumCulled={false} dispose={null}>
           <planeGeometry args={[2, 2]} />
         </mesh>
@@ -84,8 +90,8 @@ export function StudioStage() {
       <directionalLight key={lite ? 'back-lite' : 'back'} ref={backLight} name={BACK_LIGHT} castShadow shadow-mapSize={lite ? [512, 512] : [1024, 1024]} shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={2.5}>
         <orthographicCamera attach="shadow-camera" args={[-reach, reach, reach + 1.5, -reach * 0.7, 0.5, 30]} />
       </directionalLight>
-      {festive ? <WinterScene /> : <Pedestal mood={mood} />}
-      {!festive && <Rainfall />}
+      {winter ? <WinterScene /> : <Pedestal mood={mood} />}
+      {!winter && <Rainfall />}
     </>
   );
 }
