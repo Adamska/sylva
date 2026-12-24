@@ -5,6 +5,7 @@ import { BULBS } from './bulbs';
 import { CONIFERS } from './conifers';
 import { KITCHEN } from './kitchen';
 import { ORCHARD } from './orchard';
+import { settleSeasons } from './evergreens';
 import { FLOWERING_SHRUBS, WOODY_SHRUBS } from './shrubs';
 import { BROADLEAVES } from './trees';
 import { TROPICAL } from './tropical';
@@ -21,19 +22,21 @@ interface PlantSet {
   rows: readonly Variety[];
 }
 
+const DESERT = ARID.map((row) => ({ ...row, form: { ground: 'sand' as const, ...row.form } }));
+
 export const PLANT_SETS: readonly PlantSet[] = [
-  { group: 'Trees', hostable: false, rows: BROADLEAVES },
-  { group: 'Conifers', hostable: false, rows: CONIFERS },
-  { group: 'Orchard', hostable: false, rows: ORCHARD },
-  { group: 'Tropical', hostable: false, rows: TROPICAL },
-  { group: 'Shrubs', hostable: true, rows: FLOWERING_SHRUBS },
-  { group: 'Shrubs', hostable: false, rows: WOODY_SHRUBS },
-  { group: 'Flowers', hostable: true, rows: BULBS },
-  { group: 'Flowers', hostable: true, rows: BORDER },
-  { group: 'Wild', hostable: true, rows: WILDFLOWERS },
-  { group: 'Wild', hostable: false, rows: WILD },
-  { group: 'Kitchen', hostable: false, rows: KITCHEN },
-  { group: 'Arid', hostable: false, rows: ARID },
+  { group: 'Trees', hostable: false, rows: settleSeasons(BROADLEAVES) },
+  { group: 'Conifers', hostable: false, rows: settleSeasons(CONIFERS) },
+  { group: 'Orchard', hostable: false, rows: settleSeasons(ORCHARD) },
+  { group: 'Tropical', hostable: false, rows: settleSeasons(TROPICAL, true) },
+  { group: 'Shrubs', hostable: true, rows: settleSeasons(FLOWERING_SHRUBS) },
+  { group: 'Shrubs', hostable: false, rows: settleSeasons(WOODY_SHRUBS) },
+  { group: 'Flowers', hostable: true, rows: settleSeasons(BULBS) },
+  { group: 'Flowers', hostable: true, rows: settleSeasons(BORDER) },
+  { group: 'Wild', hostable: true, rows: settleSeasons(WILDFLOWERS) },
+  { group: 'Wild', hostable: false, rows: settleSeasons(WILD) },
+  { group: 'Kitchen', hostable: false, rows: settleSeasons(KITCHEN) },
+  { group: 'Arid', hostable: false, rows: settleSeasons(DESERT) },
 ];
 
 const gather = (hostable: boolean) => PLANT_SETS.filter((set) => set.hostable === hostable).flatMap((set) => set.rows);

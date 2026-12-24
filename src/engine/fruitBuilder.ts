@@ -23,9 +23,11 @@ export const FRUIT_PROFILES: Record<FruitShape, FruitProfile> = {
   egg: { squash: 1.45, upright: false, count: 1, segments: 8, rings: 6, sway: 0.45 },
 };
 
-export function planFruits(shape: FruitShape, detail: number): OrganPlan {
-  const profile = FRUIT_PROFILES[shape];
-  const segments = Math.max(5, Math.round(profile.segments * Math.sqrt(detail)));
+export function planFruits(shape: FruitShape, detail: number, size = 0, erect = false): OrganPlan {
+  const large = Math.min(1, Math.max(0, (size - 0.12) / 0.3));
+  const base = FRUIT_PROFILES[shape];
+  const profile = { ...base, rings: Math.round(base.rings * (1 + large)) };
+  const segments = Math.max(5, Math.round(base.segments * (1 + large * 1.3) * Math.sqrt(detail)));
   const count = Math.max(1, Math.round(profile.count * detail));
   const bunch = profile.count > 1;
 
@@ -37,11 +39,12 @@ export function planFruits(shape: FruitShape, detail: number): OrganPlan {
     write: (writer, spec, frame, _node, size, widen, rng) => {
       const girth = (size * (bunch ? 0.17 : 0.5) * (0.8 + 0.4 * rng()) * widen) / Math.sqrt(profile.squash);
       const half = girth * profile.squash;
-      const leanX = profile.upright ? frame.hx : (rng() - 0.5) * 0.5;
-      const leanZ = profile.upright ? frame.hz : (rng() - 0.5) * 0.5;
-      const leanY = profile.upright ? frame.hy : 1;
+      const upright = profile.upright || (erect && frame.hy > 0.15);
+      const leanX = upright ? frame.hx : (rng() - 0.5) * 0.5;
+      const leanZ = upright ? frame.hz : (rng() - 0.5) * 0.5;
+      const leanY = upright ? frame.hy : 1;
       const lean = Math.hypot(leanX, leanY, leanZ) || 1;
-      const sign = profile.upright ? 1 : -1;
+      const sign = upright ? 1 : -1;
       spec.phase = rng();
       spec.organ = FRUIT_ORGAN;
       spec.wrap = true;
@@ -53,7 +56,7 @@ export function planFruits(shape: FruitShape, detail: number): OrganPlan {
       [spec.ax, spec.ay, spec.az] = [spec.nx * sign, spec.ny * sign, spec.nz * sign];
 
       for (let fruit = 0; fruit < count; fruit++) {
-        const along = bunch ? fruit / (count - 1) : 0;
+        const along = bunch ? fruit / Math.max(1, count - 1) : 0;
         const ring = bunch ? girth * 2.1 * (1 - along) ** 0.7 : 0;
         const angle = GOLDEN_ANGLE * fruit + spec.phase * 6;
         const drop = half * 1.12 + (bunch ? along * girth * count * 0.44 : 0);

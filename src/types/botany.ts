@@ -24,6 +24,11 @@ export const LEAF_SHAPES = [
   'pad',
   'palm',
   'spray',
+  'tuft',
+  'cypress',
+  'fleshy',
+  'fanpalm',
+  'paddle',
 ] as const;
 export const FRUIT_SHAPES = ['berry', 'cone', 'pod', 'spike', 'cluster', 'egg'] as const;
 export const FLOWER_SHAPES = [
@@ -50,15 +55,19 @@ export const FLOWER_SHAPES = [
   'passion',
   'puff',
 ] as const;
-export const ORGAN_SHAPES = [...FLOWER_SHAPES, ...FRUIT_SHAPES] as const;
+export const LATER_FLOWERS = ['pansy', 'pea', 'funnel'] as const;
+export const BUNCH_SHAPES = ['globe', 'corymb', 'tassel'] as const;
+export const TUBE_SHAPES = ['pitcher', 'bowl'] as const;
+export const ORGAN_SHAPES = [...FLOWER_SHAPES, ...FRUIT_SHAPES, 'plume', ...LATER_FLOWERS, ...BUNCH_SHAPES, ...TUBE_SHAPES] as const;
 export const BARK_STYLES = ['furrowed', 'plated', 'smooth', 'papery', 'banded', 'ringed', 'flaky', 'fibrous', 'ribbed', 'jointed'] as const;
 export const GROUNDS = ['moss', 'sand', 'rock', 'water', 'needles'] as const;
 export const LIGHTING_MOODS = ['goldenHour', 'studio', 'moonlit', 'abyssal', 'dawn', 'aurora'] as const;
 
 export type LeafShape = (typeof LEAF_SHAPES)[number];
 export type FruitShape = (typeof FRUIT_SHAPES)[number];
-export type FlowerShape = (typeof FLOWER_SHAPES)[number];
-export type OrganShape = FlowerShape | FruitShape;
+export type FlowerShape = (typeof FLOWER_SHAPES)[number] | (typeof LATER_FLOWERS)[number] | (typeof TUBE_SHAPES)[number];
+export type BunchShape = (typeof BUNCH_SHAPES)[number];
+export type OrganShape = (typeof ORGAN_SHAPES)[number];
 export type BarkStyle = (typeof BARK_STYLES)[number];
 export type Ground = (typeof GROUNDS)[number];
 export const isFruit = (shape: OrganShape): shape is FruitShape => (FRUIT_SHAPES as readonly string[]).includes(shape);
@@ -76,16 +85,18 @@ export const PARAMETER_RANGES = {
   stepLength: { min: 0.04, max: 1.2, step: 0.01 },
   radiusScale: { min: 0.5, max: 0.95, step: 0.01 },
   tropismGravity: { min: -1, max: 1, step: 0.01 },
-  trunkRadius: { min: 0.02, max: 0.5, step: 0.005 },
+  trunkRadius: { min: 0.004, max: 1.2, step: 0.002 },
   lengthDecay: { min: 0.5, max: 1, step: 0.01 },
   angleJitter: { min: 0, max: 0.6, step: 0.01 },
-  leafSize: { min: 0.03, max: 2.4, step: 0.01 },
-  organSize: { min: 0.02, max: 0.6, step: 0.005 },
+  leafSize: { min: 0.01, max: 3.2, step: 0.01 },
+  organSize: { min: 0.01, max: 2, step: 0.005 },
   glow: { min: 0, max: 1, step: 0.01 },
 } as const satisfies Record<string, NumericRange>;
 
 export const SENTENCE_PATTERN = /^[A-Za-z0-9+\-&^\\/|[\]!().]*$/;
 export const MAX_RULES = 8;
+export const MOLD_BANDS = 10;
+export const MOLD_SECTORS = 8;
 export const DEFAULT_ORGAN_CORE = '#e8b83a';
 
 const ranged = (range: NumericRange) => z.number().min(range.min).max(range.max);
@@ -117,6 +128,17 @@ export const formSchema = z.object({
   barkStyle: z.enum(BARK_STYLES).default('furrowed'),
   ground: z.enum(GROUNDS).default('moss'),
   decorated: z.boolean().optional(),
+  woody: z.boolean().optional(),
+  sprig: z.number().min(0.08).max(0.8).optional(),
+  crest: z.number().min(0.4).max(1).optional(),
+  posed: z.boolean().optional(),
+  evergreen: z.boolean().optional(),
+  quiver: z.number().min(0).max(1).optional(),
+  pendent: z.boolean().optional(),
+  crop: z.number().int().min(1).max(20000).optional(),
+  clear: z.number().min(0).max(0.8).optional(),
+  mold: z.array(z.number().min(0).max(4)).refine((mold) => mold.length === MOLD_BANDS || mold.length === MOLD_BANDS + MOLD_SECTORS || mold.length === MOLD_BANDS * 2 + MOLD_SECTORS).optional(),
+  stature: z.number().min(0.01).max(120).optional(),
 });
 
 export const paletteSchema = z.object({
@@ -143,6 +165,8 @@ export const speciesSchema = z.object({
 export type ProductionRule = z.infer<typeof ruleSchema>;
 export type Grammar = z.infer<typeof grammarSchema>;
 export type PlantForm = z.infer<typeof formSchema>;
+const WOODY_RADIUS = 0.065;
+export const isWoody = (form: PlantForm): boolean => form.woody ?? form.trunkRadius > WOODY_RADIUS;
 export const isFestive = (form: PlantForm): boolean => form.decorated === true && form.leafShape === 'spray';
 export type Palette = z.infer<typeof paletteSchema>;
 export type Species = z.infer<typeof speciesSchema>;

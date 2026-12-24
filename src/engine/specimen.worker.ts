@@ -14,5 +14,5 @@ export interface BuildResponse {
 self.addEventListener('message', (event: MessageEvent<BuildRequest>) => {
   const data = buildSpecimen(event.data.inputs);
   const response: BuildResponse = { id: event.data.id, data };
-  self.postMessage(response, { transfer: transferables(data.bark, data.foliage) });
+  self.postMessage(response, { transfer: [...transferables(data.bark, data.foliage), data.limbs.buffer as ArrayBuffer] });
 });

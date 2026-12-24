@@ -1,7 +1,8 @@
 import type { Species } from '@/types/botany';
 import { measureLimbs } from './limbMetrics';
 import { expandGrammar } from './lsystem';
-import { interpretSentence, ORGAN_NODE } from './turtle';
+import { growSkeleton } from './skeleton';
+import { ORGAN_NODE } from './turtle';
 
 export interface Sketch {
   wood: { path: string; width: number }[];
@@ -17,7 +18,7 @@ const MAX_DOTS = 2600;
 const dot = (x: number, y: number, r: number) => `M${(x - r).toFixed(1)} ${y.toFixed(1)}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0`;
 
 export function sketchSpecies(species: Species, width: number, height: number): Sketch {
-  const skeleton = interpretSentence(expandGrammar(species.grammar, species.seed), species.grammar, species.form, species.seed);
+  const skeleton = growSkeleton(expandGrammar(species.grammar, species.seed), species);
   const limbs = measureLimbs(skeleton, species.grammar, species.form);
   const { segmentCount, starts, ends, leafCount, leafOrigins, leafKinds, leafScales } = skeleton;
   const [cos, sin] = [Math.cos(TURN), Math.sin(TURN)];

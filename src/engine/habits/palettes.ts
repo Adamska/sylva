@@ -17,14 +17,14 @@ export const BARKS = {
 } as const satisfies Record<string, Pair>;
 
 export const LEAVES = {
-  fresh: ['#2c5a26', '#93c552', '#dfe45a'],
-  deep: ['#1f4d24', '#5f9a45', '#b6d65a'],
-  dark: ['#12352b', '#3f7a52', '#a6c96a'],
-  blue: ['#1f3f3a', '#5f9a8a', '#b0d9b0'],
+  fresh: ['#24481c', '#6f9c3e', '#cfd84e'],
+  deep: ['#1b3f1c', '#4d7f36', '#a9c94e'],
+  dark: ['#12301f', '#356544', '#93b85a'],
+  blue: ['#1f3f38', '#578a78', '#a8cfa4'],
   grey: ['#4a5f4a', '#a9b89a', '#d9e0a8'],
-  lime: ['#3a6a2a', '#a6d25a', '#e8f06a'],
-  tropic: ['#1f5a2c', '#6fbf4a', '#d0ea5c'],
-  gold: ['#6a7a1e', '#d2d24a', '#f0e85a'],
+  lime: ['#2f5a22', '#88b244', '#dbe45a'],
+  tropic: ['#1a4c22', '#579c38', '#bfdc50'],
+  gold: ['#76701a', '#d8bc34', '#f2dc5a'],
   russet: ['#7a2416', '#e0622e', '#f0a03a'],
   purple: ['#3a1a2e', '#8a3a5a', '#d06a7a'],
   succulent: ['#2f5c57', '#9fc7ae', '#d9f08a'],

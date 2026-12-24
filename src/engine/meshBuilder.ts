@@ -1,12 +1,14 @@
 import type { Species } from '@/types/botany';
 import { buildBarkMesh } from './barkBuilder';
 import { measureCanopy } from './canopy';
-import { buildFoliageMesh, LEAF_PROFILES } from './leafBuilder';
+import { bladeProfile, buildFoliageMesh } from './leafBuilder';
 import { measureLimbs } from './limbMetrics';
+import { planLimbs } from './limbPlan';
 import { expandGrammar } from './lsystem';
 import { measureBounds, type MeshData } from './meshData';
 import { pruneSkeleton } from './pruning';
-import { interpretSentence } from './turtle';
+import { growSkeleton } from './skeleton';
+import { areoleGap, isCactus, planSpines, type Areoles } from './spineBuilder';
 
 export interface SpecimenStats {
   symbols: number;
@@ -24,6 +26,7 @@ export interface SpecimenStats {
 export interface SpecimenData {
   bark: MeshData;
   foliage: MeshData;
+  limbs: Float32Array;
   stats: SpecimenStats;
 }
 
@@ -37,21 +40,25 @@ export function buildSpecimen(inputs: GrowthInputs): SpecimenData {
   const startedAt = performance.now();
   const detail = Math.min(1, Math.max(0.1, inputs.detail ?? 1));
   const expansion = expandGrammar(inputs.grammar, inputs.seed);
-  const grown = interpretSentence(expansion, inputs.grammar, inputs.form, inputs.seed);
+  const grown = growSkeleton(expansion, inputs);
   const limbs = measureLimbs(grown, inputs.grammar, inputs.form);
   const skeleton = inputs.cuts?.length ? pruneSkeleton(grown, limbs, inputs.cuts) : grown;
-  const leaf = LEAF_PROFILES[inputs.form.leafShape];
+  const { table, owner } = planLimbs(skeleton, limbs, inputs.form, detail);
+  const leaf = bladeProfile(inputs.form);
   const canopy = measureCanopy(skeleton, {
     leafArea: leaf.cluster * inputs.form.leafSize ** 2 * Math.min(0.7, leaf.aspect) * 0.5,
     organArea: inputs.form.organSize ** 2 * 0.6,
   });
-  const bark = buildBarkMesh(skeleton, limbs, inputs.form, detail, canopy);
-  const foliage = buildFoliageMesh(skeleton, limbs, inputs.form, inputs.seed, detail, canopy, inputs.solid ?? false);
+  const areoles: Areoles | undefined = isCactus(inputs.form) && inputs.form.stature ? { gap: areoleGap(inputs.form.trunkRadius), sites: [] } : undefined;
+  const bark = buildBarkMesh(skeleton, limbs, inputs.form, detail, canopy, owner, areoles);
+  const spines = areoles && planSpines(areoles, inputs.form.leafSize, detail);
+  const foliage = buildFoliageMesh(skeleton, limbs, inputs.form, inputs.seed, detail, canopy, owner, inputs.solid ?? false, spines);
   const bounds = measureBounds(bark, foliage.mesh);
 
   return {
     bark,
     foliage: foliage.mesh,
+    limbs: table,
     stats: {
       symbols: expansion.sentence.length,
       generations: expansion.generations,

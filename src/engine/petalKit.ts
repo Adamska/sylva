@@ -46,4 +46,7 @@ export const stamens = (count: number, splayDeg: number, length: number) => whor
 
 const CUT_ORDER: readonly Outline[] = [rounded, strap, pointed, broad, tongue, notched];
 export const RUFFLED_CUT = CUT_ORDER.length + 1;
+export const STALK_CUT = CUT_ORDER.length + 2;
+const COROLLA_CUT = CUT_ORDER.length + 3;
+export const corollaCut = (petals: number) => COROLLA_CUT + petals / 10;
 export const cutOf = (outline: Outline, wavy: boolean) => (wavy ? RUFFLED_CUT : CUT_ORDER.indexOf(outline) + 1);

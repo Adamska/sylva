@@ -36,12 +36,12 @@ const CLASSIC_FLOWERS = {
   },
   rose: {
     whorls: [
-      whorl(5, 84, -34, 1, 1.05, broad, { fold: 0.18, rows: 5, columns: 5 }),
-      whorl(5, 68, -50, 0.92, 1, broad, { fold: 0.24, rows: 5, columns: 5 }),
-      whorl(5, 52, -58, 0.82, 0.96, broad, { fold: 0.3, rows: 4, columns: 5 }),
-      whorl(4, 36, -54, 0.7, 0.92, broad, { fold: 0.38, rows: 4, columns: 5 }),
-      whorl(4, 24, -62, 0.6, 0.9, broad, { fold: 0.4, rows: 4, columns: 5 }),
-      whorl(3, 12, -70, 0.52, 0.86, broad, { fold: 0.44, rows: 4, columns: 5 }),
+      whorl(5, 70, -30, 1, 1.05, broad, { fold: 0.18, rows: 5, columns: 5 }),
+      whorl(5, 55, -48, 0.94, 1, broad, { fold: 0.24, rows: 5, columns: 5 }),
+      whorl(5, 42, -56, 0.86, 0.96, broad, { fold: 0.3, rows: 4, columns: 5 }),
+      whorl(4, 30, -56, 0.76, 0.92, broad, { fold: 0.38, rows: 4, columns: 5 }),
+      whorl(4, 20, -62, 0.68, 0.9, broad, { fold: 0.4, rows: 4, columns: 5 }),
+      whorl(3, 10, -70, 0.6, 0.86, broad, { fold: 0.44, rows: 4, columns: 5 }),
     ],
     core: 0,
     dome: 1,

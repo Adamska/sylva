@@ -1,5 +1,5 @@
 import { speciesSchema, type Palette, type Species } from '@/types/botany';
-import { hslToHex } from './colorOps';
+import { hslToHex, isGreen } from './colorOps';
 import {
   DESCRIPTOR_WORDS,
   DROOP_WORDS,
@@ -20,6 +20,7 @@ import {
 } from './descriptors';
 import { clampParameter as clamp, perturbAngles, vary } from './grammarOps';
 import { createRng, hashString, type Rng } from './random';
+import { proportion } from './proportion';
 import { fitIterations } from './speciesNormalizer';
 import { DEFAULT_TREE, FLOWERING_TREE, FLOWERS, TREE_HINTS, TREES } from './plants';
 import { bearsOrgans, cultivate, type Archetype, type Variety } from './varieties';
@@ -61,13 +62,13 @@ function strongest(matches: Match<Variety>[]): Match<Variety> | undefined {
 
 function resolve(reading: Reading, rng: Rng): Resolution {
   const flower = strongest(findMatches(reading, FLOWERS));
-  const tree = strongest(findMatches(reading, TREES));
-  const wantsTree = hasWord(reading, TREE_WORDS);
+  const tree = strongest(findMatches(flower ? withoutWord(reading, flower.word) : reading, TREES)) ?? strongest(findMatches(reading, TREES).filter(({ word }) => !flower?.word.includes(word)));
+  const wantsTree = hasWord(flower ? withoutWord(reading, flower.word) : reading, TREE_WORDS);
 
   const overruled = tree !== undefined && flower !== undefined && (isTintWord(flower.word) || tree.word.includes(flower.word));
   if (flower && !overruled) {
-    const host = tree ? cultivate(tree.entry).template : wantsTree ? FLOWERING_TREE.base : undefined;
-    const carrier = host && !bearsOrgans(host) ? FLOWERING_TREE.base : host;
+    const host = tree ? cultivate(tree.entry) : wantsTree ? cultivate(FLOWERING_TREE) : undefined;
+    const carrier = host && !bearsOrgans(host.template) ? cultivate(FLOWERING_TREE) : host;
     return { archetype: cultivate(flower.entry, carrier), word: flower.word, known: true };
   }
   if (tree) return { archetype: cultivate(tree.entry), word: tree.word, known: true };
@@ -116,11 +117,12 @@ export function interpretPrompt(prompt: string): Interpretation {
   const glow = !decorated && hasWord(reading, GLOW_WORDS) ? 0.55 + 0.4 * rng() : palette.glow;
   const tint = decorated ? undefined : TINTS.find((candidate) => hasWord(hues, candidate.words));
   const recolor = archetype.petalsOnly ? tintPetals : tintPalette;
-  const swayed = perturbAngles(grammar.axiom, rng, 0.14);
+  const looseness = archetype.measure ? 0.05 : 0.14;
+  const swayed = perturbAngles(grammar.axiom, rng, looseness);
 
   const tuned = {
     axiom: within(swayed, AXIOM_LIMIT, grammar.axiom),
-    rules: grammar.rules.map((rule) => ({ symbol: rule.symbol, successor: within(perturbAngles(rule.successor, rng, 0.14), RULE_LIMIT, rule.successor) })),
+    rules: grammar.rules.map((rule) => ({ symbol: rule.symbol, successor: within(perturbAngles(rule.successor, rng, looseness), RULE_LIMIT, rule.successor) })),
     iterations: clamp('iterations', grammar.iterations + lushness),
     angleDeg: clamp('angleDeg', grammar.angleDeg * vary(rng, 0.12)),
     stepLength: clamp('stepLength', grammar.stepLength * stature * vary(rng, 0.08)),
@@ -129,16 +131,22 @@ export function interpretPrompt(prompt: string): Interpretation {
   };
   const epithet = EPITHET_STEMS[Math.floor(rng() * EPITHET_STEMS.length)] + EPITHET_ENDINGS[Math.floor(rng() * EPITHET_ENDINGS.length)];
 
+  const grown = fitIterations(tuned, seed);
+  const spread = {
+    ...form,
+    trunkRadius: form.trunkRadius * stature * vary(rng, 0.1),
+    angleJitter: clamp('angleJitter', form.angleJitter + gnarl),
+    leafSize: form.leafSize * vary(rng, 0.12) * (lushness < 0 ? 0.7 : 1),
+  };
+  const { measure } = archetype;
+  const shaped = measure
+    ? proportion(grown, spread, seed, { ...measure, leaf: measure.leaf * vary(rng, 0.08) }, form.woody ?? !isGreen(palette.barkLight), stature ** 0.6)
+    : { grammar: grown, form: { ...spread, trunkRadius: clamp('trunkRadius', spread.trunkRadius), leafSize: clamp('leafSize', spread.leafSize) } };
+
   const species = speciesSchema.parse({
     name: titleCase(text) || 'Unnamed Specimen',
     latin: archetype.genus.includes(' ') ? archetype.genus : `${archetype.genus} ${epithet}`,
-    grammar: fitIterations(tuned, seed),
-    form: {
-      ...form,
-      trunkRadius: clamp('trunkRadius', form.trunkRadius * stature * vary(rng, 0.1)),
-      angleJitter: clamp('angleJitter', form.angleJitter + gnarl),
-      leafSize: clamp('leafSize', form.leafSize * vary(rng, 0.12) * (lushness < 0 ? 0.7 : 1)),
-    },
+    ...shaped,
     palette: tint ? recolor(palette, tint, glow) : { ...palette, glow },
     mood: MOOD_WORDS.find(([, words]) => hasWord(reading, decorated ? words.filter((candidate) => !isTintWord(candidate)) : words))?.[0] ?? mood,
     seed,

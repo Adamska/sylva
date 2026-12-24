@@ -34,3 +34,10 @@ export function shiftHue(hex: string, degrees: number): string {
   const { hue, saturation, lightness } = hexToHsl(hex);
   return hslToHex(hue + degrees, saturation, lightness);
 }
+
+const GREEN_MARGIN = 4;
+
+export function isGreen(hex: string): boolean {
+  const [red, green, blue] = [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16));
+  return green - Math.max(red, blue) >= GREEN_MARGIN;
+}

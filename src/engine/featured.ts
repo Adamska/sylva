@@ -1,6 +1,8 @@
-import { SPECIES_PRESETS, type SpeciesPreset } from '@/types/presets';
+import { DESERT_AGAVE, type SpeciesPreset } from '@/types/presets';
 import { synthesizeSpecies } from './grammarSynth';
 
-export const CHRISTMAS_TREE: SpeciesPreset = { id: 'christmas-tree', species: synthesizeSpecies('christmas tree') };
+const grown = (id: string, name: string): SpeciesPreset => ({ id, species: { ...synthesizeSpecies(name.toLowerCase()), name } });
 
-export const FEATURED: readonly SpeciesPreset[] = [...SPECIES_PRESETS, CHRISTMAS_TREE];
+export const CHRISTMAS_TREE = grown('christmas-tree', 'Christmas Tree');
+
+export const FEATURED: readonly SpeciesPreset[] = [grown('mountain-cherry', 'Mountain Cherry'), grown('weeping-willow', 'Weeping Willow'), grown('alpine-pine', 'Alpine Pine'), DESERT_AGAVE, CHRISTMAS_TREE];

@@ -1,3 +1,6 @@
+export const SPRIG_ANGLE = 0.9;
+export const sprigAspect = (share: number, aspect: number) => Math.min(1.1, 2 * share * (Math.sin(SPRIG_ANGLE) + 0.5 * aspect * Math.cos(SPRIG_ANGLE)) + 0.04);
+
 export interface BladeProfile {
   aspect: number;
   cluster: number;
@@ -10,7 +13,7 @@ export interface BladeProfile {
   outline: (t: number) => number;
 }
 
-const whole = () => 1;
+export const whole = () => 1;
 
 export const isCutOut = (profile: BladeProfile) => profile.outline === whole;
 const shaped = (aspect: number, cluster: number, splayDeg: number, droop: number, fold: number, rows: number, flutter: number): BladeProfile => ({
@@ -41,4 +44,9 @@ export const SHAPED_LEAVES = {
   pad: shaped(1, 1, 0, 0, 0, 2, 0.2),
   palm: shaped(0.44, 1, 0, 1.3, -0.3, 9, 0.45),
   spray: shaped(0.44, 5, 34, 0.1, 0.08, 1, 0.22),
+  tuft: shaped(1.05, 4, 30, 0.12, 0.12, 1, 0.3),
+  cypress: shaped(0.72, 4, 38, 0.25, 0.08, 2, 0.3),
+  fleshy: { aspect: 0.46, cluster: 1, splayDeg: 40, droop: -0.35, fold: 0.34, rows: 6, flutter: 0.05, outline: (t: number) => Math.sin(Math.PI * (0.1 + 0.88 * t) ** 1.25) ** 0.62 },
+  fanpalm: shaped(1.5, 1, 0, 0.7, -0.12, 5, 0.4),
+  paddle: { aspect: 0.66, cluster: 2, splayDeg: 0, droop: 0, fold: 0.2, rows: 9, flutter: 0.02, outline: (t: number) => Math.sin(Math.PI * (0.06 + 0.92 * t) ** 1.25) ** 0.5 },
 } satisfies Record<string, BladeProfile>;

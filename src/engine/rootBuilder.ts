@@ -44,7 +44,7 @@ export function planRoots(skeleton: Skeleton, limbs: LimbMetrics, trunkRadius: n
       const reference = new Float32Array(3);
       const fit = fitScale({ height: limbs.height * 1.1, spread: limbs.spread * 1.15 });
       const longest = (MOUND.radius * REACH_SHARE) / fit;
-      const spec = { sides: SIDES, flex: 0, rule: segmentRules[trunk], foot: 0, lump: 0.1, twist: 0 } as RingSpec;
+      const spec = { sides: SIDES, flex: 0, limb: -1, rule: segmentRules[trunk], foot: 0, lump: 0.1, twist: 0 } as RingSpec;
 
       for (let root = 0; root < BUTTRESSES; root++) {
         const angle = (TAU * root - BUTTRESS_PHASE) / BUTTRESSES + (hash(root) - 0.5) * 0.3;

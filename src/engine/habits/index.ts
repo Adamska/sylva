@@ -8,8 +8,11 @@ import { TROPICAL_HABITS } from './tropicalHabits';
 import type { Ground } from '@/types/botany';
 import type { Template } from '../varieties';
 
-export { cane, TWIGS } from './crownHabits';
+export { arched, cane, sprouting, TWIGS, wand } from './crownHabits';
+export { TUFT_TWIG } from './coniferHabits';
 export { BARKS, LEAVES } from './palettes';
+export { blades, leafy, patch, rosette, solo, spired, sprays, trio } from './herbKit';
+export { trailed } from './fieldHabits';
 export { potted } from './tropicalHabits';
 
 const settle = <Habits extends Record<string, Template>>(habits: Habits, ground: Ground): Habits =>

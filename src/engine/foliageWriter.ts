@@ -10,6 +10,7 @@ export interface OrganSpec {
   flex: number;
   shade: number;
   rule: number;
+  limb: number;
   organ: number;
   cut: number;
   phase: number;
@@ -58,6 +59,7 @@ export class FoliageWriter {
   private readonly branchFactor: Float32Array;
   private readonly shade: Float32Array;
   private readonly rules: Float32Array;
+  private readonly limbs: Float32Array;
   private readonly organs: Float32Array;
   private readonly cuts: Float32Array;
   private readonly indices: Uint32Array;
@@ -75,6 +77,7 @@ export class FoliageWriter {
     this.branchFactor = new Float32Array(vertexTotal);
     this.shade = new Float32Array(vertexTotal);
     this.rules = new Float32Array(vertexTotal);
+    this.limbs = new Float32Array(vertexTotal);
     this.organs = new Float32Array(vertexTotal);
     this.cuts = new Float32Array(vertexTotal);
     this.indices = new Uint32Array(indexTotal);
@@ -105,6 +108,7 @@ export class FoliageWriter {
     this.branchFactor[this.vertex] = spec.flex;
     this.shade[this.vertex] = spec.shade;
     this.rules[this.vertex] = spec.rule;
+    this.limbs[this.vertex] = spec.limb;
     this.organs[this.vertex] = spec.organ;
     this.cuts[this.vertex] = spec.cut;
     this.vertex++;
@@ -196,6 +200,7 @@ export class FoliageWriter {
         aBranchFactor: { array: this.branchFactor, itemSize: 1 },
         aShade: { array: this.shade, itemSize: 1 },
         aRule: { array: this.rules, itemSize: 1 },
+        aLimb: { array: this.limbs, itemSize: 1 },
         aOrgan: { array: this.organs, itemSize: 1 },
         aCut: { array: this.cuts, itemSize: 1 },
       },
