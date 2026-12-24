@@ -69,7 +69,7 @@ export function CatalogPanel() {
   };
 
   return (
-    <div className="absolute inset-0 z-40 flex justify-center bg-black/55 p-3 sm:p-8" onPointerDown={() => setCatalogOpen(false)}>
+    <div className="absolute inset-0 z-40 flex justify-center bg-obsidian p-3 sm:p-8" onPointerDown={() => setCatalogOpen(false)}>
       <section
         role="dialog"
         aria-label="Species catalogue"
@@ -107,7 +107,7 @@ export function CatalogPanel() {
             ))}
           </div>
         </header>
-        <div onScroll={yieldToScroll} className="sylva-scroll flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 py-4">
+        <div onScroll={yieldToScroll} className="sylva-scroll flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto bg-[#0d0e12] px-5 py-4">
           {sections.map((section) => (
             <div key={section.name} className="flex flex-col gap-2">
               <h3 className="text-[10px] font-medium uppercase tracking-[0.18em] text-bone/70">{section.name}</h3>

@@ -30,6 +30,7 @@ export function Atelier() {
   const evolving = useBotanyStore((state) => state.evolving);
   const paletteOpen = useBotanyStore((state) => state.paletteOpen);
   const catalogOpen = useBotanyStore((state) => state.catalogOpen);
+  const browsing = catalogOpen && !presenting;
   const setEvolving = useBotanyStore((state) => state.setEvolving);
   const setPaletteOpen = useBotanyStore((state) => state.setPaletteOpen);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -43,17 +44,17 @@ export function Atelier() {
 
   return (
     <main className="relative h-dvh w-full overflow-hidden bg-obsidian">
-      <div className="absolute inset-0">
+      <div className={`absolute inset-0 ${browsing ? 'invisible opacity-0' : 'opacity-100 transition-opacity duration-300'}`}>
         <SpecimenCanvas />
       </div>
       <StatusToast />
       {presenting && <PresentationOverlay />}
       {paletteOpen && <CommandPalette />}
-      {catalogOpen && !presenting && <CatalogPanel />}
+      {browsing && <CatalogPanel />}
 
       <div
         aria-hidden={presenting}
-        className={`pointer-events-none absolute inset-0 flex gap-4 p-4 transition-opacity duration-500 lg:p-6 ${presenting ? 'invisible opacity-0' : 'opacity-100'}`}
+        className={`pointer-events-none absolute inset-0 flex gap-4 p-4 transition-opacity duration-500 lg:p-6 ${presenting ? 'invisible opacity-0' : browsing ? 'invisible' : 'opacity-100'}`}
       >
         <div className="flex min-w-0 flex-1 flex-col justify-between">
           <div className="flex items-start justify-between gap-3">
